@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Upload, CheckCircle2, X } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
-import { DISTRICTS } from '../data/locations';
+import { DISTRICTS, CITIES_BY_DISTRICT } from '../data/locations';
 import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 
 export default function PostItemPage({ onAddListing }) {
@@ -22,15 +22,38 @@ export default function PostItemPage({ onAddListing }) {
     deposit: '',
     minDuration: '1 Month',
     district: 'Colombo',
-    city: '',
+    city: 'Kottawa',
     ownerName: '',
     ownerPhone: '',
     amenitiesText: '',
   });
 
+  const [specs, setSpecs] = useState({});
+
   const activeCat = CATEGORIES.find((c) => c.id === form.category);
-  const subTypeOptions =
-    activeCat?.subFilters?.find((s) => s.key === 'subType')?.options?.filter((o) => o !== 'All') || [];
+  const subTypeOptions = activeCat?.subTypes?.filter((o) => o !== 'All') || [];
+  const availableCities = (CITIES_BY_DISTRICT[form.district] || []).filter((c) => c !== 'All Cities');
+
+  const handleCategoryChange = (newCatId) => {
+    const catObj = CATEGORIES.find((c) => c.id === newCatId);
+    const firstSub = catObj?.subTypes?.find((o) => o !== 'All') || '';
+    setForm((prev) => ({
+      ...prev,
+      category: newCatId,
+      subType: firstSub,
+      rateType: newCatId === 'spaces' ? 'month' : 'day',
+    }));
+    setSpecs({});
+  };
+
+  const handleDistrictChange = (newDist) => {
+    const cities = (CITIES_BY_DISTRICT[newDist] || []).filter((c) => c !== 'All Cities');
+    setForm((prev) => ({
+      ...prev,
+      district: newDist,
+      city: cities[0] || '',
+    }));
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -80,6 +103,23 @@ export default function PostItemPage({ onAddListing }) {
 
     const imageUrls = await uploadPhotos();
 
+    // Build readable amenities list from selected specs + manual text
+    const specLabels = [];
+    activeCat?.radioGroups?.forEach((rg) => {
+      if (specs[rg.key] && specs[rg.key] !== 'All') specLabels.push(specs[rg.key]);
+    });
+    activeCat?.checkboxFilters?.forEach((cb) => {
+      if (specs[cb.key]) specLabels.push(cb.label);
+    });
+    activeCat?.selectGroups?.forEach((sg) => {
+      if (specs[sg.key] && specs[sg.key] !== 'All') specLabels.push(`${sg.label}: ${specs[sg.key]}`);
+    });
+
+    const manualAmenities = form.amenitiesText
+      .split(',')
+      .map((a) => a.trim())
+      .filter(Boolean);
+
     const newItem = {
       id: Date.now().toString(),
       title: form.title.trim(),
@@ -99,10 +139,8 @@ export default function PostItemPage({ onAddListing }) {
       reviewsCount: 1,
       verified: true,
       availableNow: true,
-      amenities: form.amenitiesText
-        .split(',')
-        .map((a) => a.trim())
-        .filter(Boolean),
+      specs,
+      amenities: [...new Set([...specLabels, ...manualAmenities])],
       images: imageUrls,
     };
 
@@ -118,47 +156,21 @@ export default function PostItemPage({ onAddListing }) {
           Post a Rental Item
         </h1>
         <p className="mt-1 text-sm text-[#86868B]">
-          අලුත් අයිටම් එකක් හෝ බෝඩිම් කාමරයක් රෙන්ට් එකට දාන්න — Takes less than 2 minutes.
+          අලුත් අයිටම් එකක් හෝ බෝඩිම් කාමරයක් රෙන්ට් එකට දාන්න
         </p>
       </div>
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-6 md:grid-cols-2">
         {/* Left Column */}
         <div className="space-y-4 rounded-2xl border border-gray-200/80 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-bold text-[#1D1D1F]">1. Item Details & Photos</h2>
-
-          <div>
-            <label className="block text-xs font-medium text-[#1D1D1F]">Item Title *</label>
-            <input
-              type="text"
-              name="title"
-              required
-              value={form.title}
-              onChange={handleChange}
-              placeholder="e.g. Furnished Boarding Room - Moratuwa"
-              className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3.5 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
-            />
-          </div>
-
-          <div>
-            <label className="block text-xs font-medium text-[#1D1D1F]">Sinhala Subtitle (Optional)</label>
-            <input
-              type="text"
-              name="siTitle"
-              value={form.siTitle}
-              onChange={handleChange}
-              placeholder="උදා: මොරටුව බෝඩිම් කාමරය"
-              className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3.5 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
-            />
-          </div>
+          <h2 className="text-base font-bold text-[#1D1D1F]">1. Category & Specifications</h2>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-[#1D1D1F]">Category *</label>
               <select
-                name="category"
                 value={form.category}
-                onChange={handleChange}
+                onChange={(e) => handleCategoryChange(e.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
               >
                 {CATEGORIES.map((c) => (
@@ -186,12 +198,96 @@ export default function PostItemPage({ onAddListing }) {
             </div>
           </div>
 
+          {/* Dynamic Category Specifications (Matches Filter Fields) */}
+          {activeCat && (
+            <div className="space-y-3 rounded-2xl bg-[#F5F5F7] p-4">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#0071E3]">
+                {activeCat.name} Filter Details
+              </p>
+
+              {activeCat.radioGroups?.map((rg) => (
+                <div key={rg.key}>
+                  <label className="block text-xs font-medium text-[#1D1D1F]">{rg.label}</label>
+                  <select
+                    value={specs[rg.key] || ''}
+                    onChange={(e) => setSpecs((prev) => ({ ...prev, [rg.key]: e.target.value }))}
+                    className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs focus:border-[#0071E3] focus:outline-none"
+                  >
+                    <option value="">Select {rg.label}</option>
+                    {rg.options
+                      .filter((o) => o !== 'All')
+                      .map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              ))}
+
+              {activeCat.selectGroups?.length > 0 && (
+                <div className="grid grid-cols-2 gap-2.5">
+                  {activeCat.selectGroups.map((sg) => (
+                    <div key={sg.key}>
+                      <label className="block text-xs font-medium text-[#1D1D1F]">{sg.label}</label>
+                      <select
+                        value={specs[sg.key] || ''}
+                        onChange={(e) => setSpecs((prev) => ({ ...prev, [sg.key]: e.target.value }))}
+                        className="mt-1 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs focus:border-[#0071E3] focus:outline-none"
+                      >
+                        <option value="">Select {sg.label}</option>
+                        {sg.options
+                          .filter((o) => o !== 'All')
+                          .map((opt) => (
+                            <option key={opt} value={opt}>
+                              {opt}
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {activeCat.checkboxFilters?.length > 0 && (
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  {activeCat.checkboxFilters.map((cb) => (
+                    <label key={cb.key} className="flex cursor-pointer items-center gap-2 text-xs text-[#1D1D1F]">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(specs[cb.key])}
+                        onChange={(e) =>
+                          setSpecs((prev) => ({ ...prev, [cb.key]: e.target.checked }))
+                        }
+                        className="h-3.5 w-3.5 rounded accent-[#0071E3]"
+                      />
+                      <span>{cb.label}</span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-medium text-[#1D1D1F]">Item Title *</label>
+            <input
+              type="text"
+              name="title"
+              required
+              value={form.title}
+              onChange={handleChange}
+              placeholder="e.g. Furnished Boarding Room - Moratuwa"
+              className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3.5 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
+            />
+          </div>
+
           <div>
             <label className="block text-xs font-medium text-[#1D1D1F]">Description / විස්තරය *</label>
             <textarea
               name="description"
               required
-              rows={4}
+              rows={3}
               value={form.description}
               onChange={handleChange}
               placeholder="Describe condition, rules, included items, and availability..."
@@ -199,29 +295,14 @@ export default function PostItemPage({ onAddListing }) {
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-[#1D1D1F]">
-              Included Features (Comma separated)
-            </label>
-            <input
-              type="text"
-              name="amenitiesText"
-              value={form.amenitiesText}
-              onChange={handleChange}
-              placeholder="e.g. Wi-Fi, Attached Bath, Bike Parking"
-              className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3.5 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
-            />
-          </div>
-
           {/* Photo Picker */}
           <div>
             <label className="block text-xs font-medium text-[#1D1D1F]">Upload Photos (Max 5)</label>
-            <label className="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 bg-[#F5F5F7] p-5 text-center transition hover:border-[#0071E3]">
-              <Upload className="h-6 w-6 text-[#0071E3]" />
-              <span className="mt-1.5 text-xs font-medium text-[#1D1D1F]">
-                Tap to select photos from phone or PC
+            <label className="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-gray-200 bg-[#F5F5F7] p-4 text-center transition hover:border-[#0071E3]">
+              <Upload className="h-5 w-5 text-[#0071E3]" />
+              <span className="mt-1 text-xs font-medium text-[#1D1D1F]">
+                Select photos from phone or PC
               </span>
-              <span className="text-[11px] text-[#86868B]">JPG, PNG, WEBP</span>
               <input
                 type="file"
                 accept="image/*"
@@ -232,10 +313,10 @@ export default function PostItemPage({ onAddListing }) {
             </label>
 
             {previews.length > 0 && (
-              <div className="mt-3 grid grid-cols-4 gap-2">
+              <div className="mt-2.5 grid grid-cols-4 gap-2">
                 {previews.map((src, idx) => (
                   <div key={idx} className="relative overflow-hidden rounded-xl border border-gray-200">
-                    <img src={src} alt="preview" className="h-16 w-full object-cover" />
+                    <img src={src} alt="preview" className="h-14 w-full object-cover" />
                     <button
                       type="button"
                       onClick={() => removeFile(idx)}
@@ -252,7 +333,40 @@ export default function PostItemPage({ onAddListing }) {
 
         {/* Right Column */}
         <div className="space-y-4 rounded-2xl border border-gray-200/80 bg-white p-6 shadow-sm">
-          <h2 className="text-base font-bold text-[#1D1D1F]">2. Rental Pricing & Contact</h2>
+          <h2 className="text-base font-bold text-[#1D1D1F]">2. Location, Pricing & Contact</h2>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-medium text-[#1D1D1F]">District *</label>
+              <select
+                value={form.district}
+                onChange={(e) => handleDistrictChange(e.target.value)}
+                className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
+              >
+                {DISTRICTS.filter((d) => d !== 'All Sri Lanka').map((d) => (
+                  <option key={d} value={d}>
+                    {d}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#1D1D1F]">City *</label>
+              <select
+                name="city"
+                value={form.city}
+                onChange={handleChange}
+                className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
+              >
+                {availableCities.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -312,35 +426,16 @@ export default function PostItemPage({ onAddListing }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-[#1D1D1F]">District *</label>
-              <select
-                name="district"
-                value={form.district}
-                onChange={handleChange}
-                className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
-              >
-                {DISTRICTS.filter((d) => d !== 'All Sri Lanka').map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[#1D1D1F]">City / Area *</label>
-              <input
-                type="text"
-                name="city"
-                required
-                value={form.city}
-                onChange={handleChange}
-                placeholder="e.g. Moratuwa / Kottawa"
-                className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3.5 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
-              />
-            </div>
+          <div>
+            <label className="block text-xs font-medium text-[#1D1D1F]">Extra Features (Optional)</label>
+            <input
+              type="text"
+              name="amenitiesText"
+              value={form.amenitiesText}
+              onChange={handleChange}
+              placeholder="e.g. Wi-Fi, Study Desk, CCTV"
+              className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3.5 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
+            />
           </div>
 
           <div>

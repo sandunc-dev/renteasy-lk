@@ -1,24 +1,71 @@
 export const CATEGORIES = [
   {
+    id: 'spaces',
+    name: 'Spaces & Rooms',
+    siName: 'බෝඩිම් සහ නිවාස',
+    icon: 'Home',
+    subTypes: ['All', 'Boarding Rooms', 'Annexes', 'Houses', 'Offices', 'Event Halls'],
+    radioGroups: [
+      {
+        key: 'bedrooms',
+        label: 'Bedrooms / Layout',
+        options: ['All', '1BR 1 Kitchen 1 Bath', '2BR 1 Kitchen 1 Bath', '3BR+ House', 'Single Room Only']
+      },
+      {
+        key: 'parking',
+        label: 'Vehicle Parking',
+        options: ['All', 'No parking', 'Bikes only', '1 Car', '1 Car and bike']
+      }
+    ],
+    checkboxFilters: [
+      { key: 'attachedBath', label: 'Attach bath' },
+      { key: 'hasParking', label: 'Parking' },
+      { key: 'separateWater', label: 'Separate water bill' },
+      { key: 'separateElectricity', label: 'Separate electricity bill' },
+      { key: 'garbageDisposal', label: 'Garbage disposal' }
+    ],
+    selectGroups: [
+      {
+        key: 'persons',
+        label: 'Persons',
+        options: ['All', '01 Person', '02 Person', 'Couple', 'Group']
+      },
+      {
+        key: 'gender',
+        label: 'Gender',
+        options: ['All', 'M', 'M/M', 'M/F', 'F/F']
+      }
+    ]
+  },
+  {
     id: 'vehicles',
     name: 'Vehicles',
     siName: 'වාහන',
     icon: 'Car',
-    subFilters: [
-      { key: 'subType', label: 'Vehicle Type', options: ['All', 'Cars', 'Vans', 'Bikes & Scooters', 'SUVs', 'Lorries'] },
-      { key: 'transmission', label: 'Transmission', options: ['All', 'Auto', 'Manual'] },
-      { key: 'driverOption', label: 'Driver', options: ['All', 'Self-Drive', 'With Driver'] }
-    ]
-  },
-  {
-    id: 'spaces',
-    name: 'Spaces & Rooms',
-    siName: 'බෝඩිම් සහ කාමර',
-    icon: 'Home',
-    subFilters: [
-      { key: 'subType', label: 'Space Type', options: ['All', 'Boarding Rooms', 'Annexes', 'Houses', 'Offices', 'Event Halls'] },
-      { key: 'bathroom', label: 'Bathroom', options: ['All', 'Attached Bath', 'Shared Bath'] },
-      { key: 'tenantType', label: 'For Whom', options: ['All', 'Students', 'Working Professionals', 'Families'] }
+    subTypes: ['All', 'Cars', 'Vans', 'Bikes & Scooters', 'SUVs', 'Lorries'],
+    radioGroups: [
+      {
+        key: 'transmission',
+        label: 'Transmission',
+        options: ['All', 'Auto', 'Manual']
+      },
+      {
+        key: 'driverOption',
+        label: 'Driver Option',
+        options: ['All', 'Self-Drive', 'With Driver']
+      }
+    ],
+    checkboxFilters: [
+      { key: 'fullInsurance', label: 'Full Insurance' },
+      { key: 'ac', label: 'Air Conditioned (A/C)' },
+      { key: 'unlimitedMileage', label: 'Unlimited Mileage' }
+    ],
+    selectGroups: [
+      {
+        key: 'fuel',
+        label: 'Fuel Type',
+        options: ['All', 'Petrol', 'Hybrid', 'Diesel', 'Electric']
+      }
     ]
   },
   {
@@ -26,48 +73,83 @@ export const CATEGORIES = [
     name: 'Cameras & Gear',
     siName: 'කැමරා සහ ඩ්‍රෝන්',
     icon: 'Camera',
-    subFilters: [
-      { key: 'subType', label: 'Gear Type', options: ['All', 'DSLR / Mirrorless', 'Lenses', 'Drones', 'Gimbals & Audio', 'Lighting'] },
-      { key: 'brand', label: 'Brand', options: ['All', 'Canon', 'Sony', 'Nikon', 'DJI', 'GoPro'] }
-    ]
+    subTypes: ['All', 'DSLR / Mirrorless', 'Lenses', 'Drones', 'Gimbals & Audio', 'Lighting'],
+    radioGroups: [
+      {
+        key: 'brand',
+        label: 'Brand',
+        options: ['All', 'Canon', 'Sony', 'Nikon', 'DJI', 'GoPro']
+      }
+    ],
+    checkboxFilters: [
+      { key: 'extraBattery', label: 'Extra Batteries Included' },
+      { key: 'sdCard', label: 'Memory Card Included' },
+      { key: 'carryBag', label: 'Carry Bag / Case' }
+    ],
+    selectGroups: []
   },
   {
     id: 'tools',
     name: 'Tools & Equipment',
     siName: 'උපකරණ සහ ටූල්ස්',
     icon: 'Wrench',
-    subFilters: [
-      { key: 'subType', label: 'Tool Type', options: ['All', 'Power Tools', 'Construction Gear', 'Generators', 'Ladders & Scaffolding'] },
-      { key: 'powerSource', label: 'Power', options: ['All', 'Cordless / Battery', 'Electric', 'Fuel'] }
-    ]
+    subTypes: ['All', 'Power Tools', 'Construction Gear', 'Generators', 'Ladders & Scaffolding'],
+    radioGroups: [
+      {
+        key: 'powerSource',
+        label: 'Power Source',
+        options: ['All', 'Cordless / Battery', 'Electric', 'Fuel']
+      }
+    ],
+    checkboxFilters: [
+      { key: 'deliveryAvailable', label: 'Site Delivery Available' },
+      { key: 'operatorAvailable', label: 'Operator Available' }
+    ],
+    selectGroups: []
   },
   {
     id: 'camping',
     name: 'Camping & Outdoor',
     siName: 'කෑම්පින් භාණ්ඩ',
     icon: 'Tent',
-    subFilters: [
-      { key: 'subType', label: 'Item Type', options: ['All', 'Tents', 'Sleeping Bags', 'Cooking Gear', 'Backpacks'] },
-      { key: 'capacity', label: 'Capacity', options: ['All', '1-2 Person', '3-4 Person', '5+ Group'] }
-    ]
+    subTypes: ['All', 'Tents', 'Sleeping Bags', 'Cooking Gear', 'Backpacks'],
+    radioGroups: [
+      {
+        key: 'capacity',
+        label: 'Capacity',
+        options: ['All', '1-2 Person', '3-4 Person', '5+ Group']
+      }
+    ],
+    checkboxFilters: [
+      { key: 'waterproof', label: 'Waterproof Rainfly' },
+      { key: 'mattressIncluded', label: 'Sleeping Mat Included' }
+    ],
+    selectGroups: []
   },
   {
     id: 'electronics',
     name: 'Electronics',
     siName: 'ඉලෙක්ට්‍රොනික්ස්',
     icon: 'Laptop',
-    subFilters: [
-      { key: 'subType', label: 'Device Type', options: ['All', 'Laptops', 'Projectors', 'Sound Systems', 'Gaming Consoles'] }
-    ]
+    subTypes: ['All', 'Laptops', 'Projectors', 'Sound Systems', 'Gaming Consoles'],
+    radioGroups: [],
+    checkboxFilters: [
+      { key: 'cablesIncluded', label: 'All Cables & Chargers' },
+      { key: 'deliveryAvailable', label: 'Delivery Available' }
+    ],
+    selectGroups: []
   },
   {
     id: 'events',
     name: 'Events & Parties',
     siName: 'උත්සව භාණ්ඩ',
     icon: 'Sparkles',
-    subFilters: [
-      { key: 'subType', label: 'Event Item', options: ['All', 'Marquee Tents', 'Chairs & Tables', 'DJ & Lights', 'Decorations'] }
-    ]
+    subTypes: ['All', 'Marquee Tents', 'Chairs & Tables', 'DJ & Lights', 'Decorations'],
+    radioGroups: [],
+    checkboxFilters: [
+      { key: 'setupIncluded', label: 'Setup & Transport Included' }
+    ],
+    selectGroups: []
   }
 ];
 

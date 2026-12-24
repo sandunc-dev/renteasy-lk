@@ -33,6 +33,7 @@ const mapFromDb = (row) => ({
   reviewsCount: row.reviews_count || 1,
   verified: row.verified ?? true,
   availableNow: row.available_now ?? true,
+  specs: row.specs || {},
   amenities: row.amenities || [],
   images: row.images || [],
 });
@@ -106,6 +107,7 @@ export default function App() {
           city: newItem.city,
           owner_name: newItem.ownerName,
           owner_phone: newItem.ownerPhone,
+          specs: newItem.specs || {},
           amenities: newItem.amenities,
           images: newItem.images,
         },

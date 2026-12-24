@@ -27,10 +27,30 @@ export const DISTRICTS = [
   'Trincomalee'
 ];
 
-export const POPULAR_CITIES = {
-  Colombo: ['Colombo 01-15', 'Nugegoda', 'Maharagama', 'Kottawa', 'Moratuwa', 'Dehiwala', 'Battaramulla', 'Malabe', 'Piliyandala'],
-  Gampaha: ['Negombo', 'Gampaha Town', 'Kadawatha', 'Kiribathgoda', 'Wattala', 'Ja-Ela', 'Kelaniya'],
-  Kandy: ['Kandy Town', 'Peradeniya', 'Katugastota', 'Pilimathalawa', 'Gampola'],
-  Galle: ['Galle Fort', 'Unawatuna', 'Hikkaduwa', 'Ambalangoda'],
-  Kurunegala: ['Kurunegala Town', 'Kuliyapitiya', 'Melsiripura', 'Narammala']
+export const CITIES_BY_DISTRICT = {
+  Colombo: ['All Cities', 'Colombo 01-15', 'Nugegoda', 'Maharagama', 'Kottawa', 'Pannipitiya', 'Moratuwa', 'Dehiwala', 'Battaramulla', 'Malabe', 'Piliyandala', 'Homagama', 'Rajagiriya', 'Kaduwela', 'Angoda'],
+  Gampaha: ['All Cities', 'Negombo', 'Gampaha Town', 'Kadawatha', 'Kiribathgoda', 'Wattala', 'Ja-Ela', 'Kelaniya', 'Nittambuwa', 'Wathupitiwala', 'Minuwangoda', 'Divulapitiya'],
+  Kalutara: ['All Cities', 'Kalutara Town', 'Panadura', 'Horana', 'Bandaragama', 'Matugama', 'Aluthgama', 'Bulathsinhala'],
+  Kandy: ['All Cities', 'Kandy Town', 'Peradeniya', 'Katugastota', 'Pilimathalawa', 'Gampola', 'Kundasale', 'Digana'],
+  Matale: ['All Cities', 'Matale Town', 'Dambulla', 'Galewela', 'Ukuwela'],
+  'Nuwara Eliya': ['All Cities', 'Nuwara Eliya Town', 'Hatton', 'Nanu Oya', 'Talawakelle'],
+  Galle: ['All Cities', 'Galle Town', 'Unawatuna', 'Hikkaduwa', 'Ambalangoda', 'Karapitiya', 'Elpitiya'],
+  Matara: ['All Cities', 'Matara Town', 'Weligama', 'Dikwella', 'Kamburupitiya', 'Akuressa', 'Thelijjawila'],
+  Hambantota: ['All Cities', 'Hambantota Town', 'Tangalle', 'Tissamaharama', 'Beliatta', 'Ambalantota'],
+  Kurunegala: ['All Cities', 'Kurunegala Town', 'Kuliyapitiya', 'Melsiripura', 'Narammala', 'Pannala', 'Wariyapola', 'Polgahawela'],
+  Puttalam: ['All Cities', 'Puttalam Town', 'Chilaw', 'Wennappuwa', 'Marawila', 'Nattandiya'],
+  Anuradhapura: ['All Cities', 'Anuradhapura Town', 'Kekirawa', 'Thambuttegama', 'Nochchiyagama', 'Mihintale'],
+  Polonnaruwa: ['All Cities', 'Polonnaruwa Town', 'Kaduruwela', 'Hingurakgoda', 'Medirigiriya'],
+  Badulla: ['All Cities', 'Badulla Town', 'Bandarawela', 'Ella', 'Haputale', 'Welimada', 'Mahiyanganaya'],
+  Monaragala: ['All Cities', 'Monaragala Town', 'Wellawaya', 'Bibile', 'Kataragama'],
+  Ratnapura: ['All Cities', 'Ratnapura Town', 'Embilipitiya', 'Balangoda', 'Pelmadulla', 'Kuruwita', 'Kiriella'],
+  Kegalle: ['All Cities', 'Kegalle Town', 'Mawanella', 'Warakapola', 'Rambukkana', 'Ruwanwella', 'Nelumdeniya'],
+  Jaffna: ['All Cities', 'Jaffna Town', 'Nallur', 'Chavakachcheri', 'Point Pedro'],
+  Kilinochchi: ['All Cities', 'Kilinochchi Town', 'Pallai'],
+  Mannar: ['All Cities', 'Mannar Town', 'Murunkan'],
+  Vavuniya: ['All Cities', 'Vavuniya Town', 'Nedunkeni'],
+  Mullaitivu: ['All Cities', 'Mullaitivu Town', 'Oddusuddan'],
+  Batticaloa: ['All Cities', 'Batticaloa Town', 'Kattankudy', 'Eravur'],
+  Ampara: ['All Cities', 'Ampara Town', 'Kalmunai', 'Akkaraipattu'],
+  Trincomalee: ['All Cities', 'Trincomalee Town', 'Kinniya', 'Kantale']
 };
