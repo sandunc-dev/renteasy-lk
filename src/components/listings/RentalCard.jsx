@@ -1,8 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Star, Heart } from 'lucide-react';
+import { MapPin, Heart, ChevronRight } from 'lucide-react';
 import Badge from '../common/Badge';
-import { formatCurrency, formatRateLabel } from '../../utils/formatters';
 
 export default function RentalCard({ item, isSaved = false, onToggleSave }) {
   const mainImage =
@@ -15,12 +14,39 @@ export default function RentalCard({ item, isSaved = false, onToggleSave }) {
     if (onToggleSave) onToggleSave(item.id);
   };
 
+  const formattedNumber = Number(item.price || 0).toLocaleString('en-LK', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+
+  const shortRate =
+    item.rateType === 'month'
+      ? '/mo'
+      : item.rateType === 'week'
+      ? '/wk'
+      : item.rateType === 'hour'
+      ? '/hr'
+      : '/day';
+
+  const quickTags = [];
+  if (item.specs?.bedrooms) {
+    quickTags.push(item.specs.bedrooms.split(' ').slice(0, 2).join(' '));
+  }
+  if (item.specs?.attachedBath) quickTags.push('Attached');
+  if (item.specs?.parking && item.specs.parking !== 'No parking') {
+    quickTags.push('Parking');
+  } else if (item.specs?.hasParking) {
+    quickTags.push('Parking');
+  }
+  if (quickTags.length === 0 && item.amenities?.length > 0) {
+    quickTags.push(...item.amenities.slice(0, 3));
+  }
+
   return (
     <Link
       to={`/item/${item.id}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+      className="group flex flex-col overflow-hidden rounded-3xl border border-gray-200/90 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
     >
-      {/* Image Container */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-100">
         <img
           src={mainImage}
@@ -29,16 +55,16 @@ export default function RentalCard({ item, isSaved = false, onToggleSave }) {
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
 
-        {/* Top Left Badge */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 via-black/35 to-transparent" />
+
         <div className="absolute left-3 top-3">
           {item.verified ? (
             <Badge type="verified" />
           ) : (
-            <Badge type="available" text="Available Now" />
+            <Badge type="available" text="Available" />
           )}
         </div>
 
-        {/* Top Right Heart / Save Button */}
         <button
           type="button"
           onClick={handleSaveClick}
@@ -47,33 +73,56 @@ export default function RentalCard({ item, isSaved = false, onToggleSave }) {
         >
           <Heart
             className={`h-4 w-4 transition-colors ${
-              isSaved ? 'fill-rose-500 text-rose-500' : 'text-gray-600'
+              isSaved ? 'fill-rose-500 text-rose-500' : 'text-gray-700'
             }`}
           />
         </button>
 
-        {/* Bottom Left Price Pill */}
-        <div className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-[#1D1D1F] shadow-sm backdrop-blur-md">
-          {formatCurrency(item.price)}{' '}
-          <span className="font-normal text-[#86868B]">{formatRateLabel(item.rateType)}</span>
+        <div className="absolute bottom-3 left-3.5 right-3.5 flex items-baseline text-white">
+          <span className="mr-1 text-xs font-medium text-white/85">Rs.</span>
+          <span className="text-2xl font-extrabold tracking-tight drop-shadow-sm">
+            {formattedNumber}
+          </span>
+          <span className="ml-0.5 text-sm font-semibold text-white/90">{shortRate}</span>
         </div>
       </div>
 
-      {/* Card Content */}
       <div className="flex flex-1 flex-col justify-between p-4">
-        <h3 className="line-clamp-1 text-[15px] font-semibold text-[#1D1D1F] group-hover:text-[#0071E3]">
-          {item.title}
-        </h3>
+        <div>
+          <h3 className="line-clamp-1 text-[15px] font-bold text-[#1D1D1F] group-hover:text-[#0071E3]">
+            {item.title}
+          </h3>
 
-        <div className="mt-2.5 flex items-center justify-between text-xs text-[#86868B]">
-          <span className="inline-flex items-center gap-1 truncate">
-            <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-400" />
-            <span className="truncate">{item.city || item.district}</span>
-          </span>
+          {quickTags.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {quickTags.slice(0, 3).map((tag, idx) => (
+                <span
+                  key={idx}
+                  className="rounded-full border border-gray-200 bg-[#F5F5F7] px-2.5 py-0.5 text-[11px] font-medium text-[#1D1D1F]"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
 
-          <span className="inline-flex shrink-0 items-center gap-1 font-medium text-[#1D1D1F]">
-            <span>{item.rating || '5.0'}</span>
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+        <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-gray-100 pt-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-gray-200 bg-white px-2.5 py-1 text-xs font-semibold text-[#1D1D1F]">
+              <MapPin className="h-3.5 w-3.5 text-[#0071E3]" />
+              <span>{item.city || item.district}</span>
+            </span>
+
+            {item.specs?.landmark && (
+              <span className="line-clamp-2 text-[11px] leading-tight text-[#86868B]">
+                {item.specs.landmark}
+              </span>
+            )}
+          </div>
+
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-[#F5F5F7] text-[#1D1D1F] transition group-hover:border-[#0071E3] group-hover:bg-[#0071E3] group-hover:text-white">
+            <ChevronRight className="h-4 w-4" />
           </span>
         </div>
       </div>
