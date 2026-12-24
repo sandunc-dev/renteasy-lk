@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Heart, ChevronRight } from 'lucide-react';
-import Badge from '../common/Badge';
+import Badge from '../components/common/Badge';
 import { formatRateLabel } from '../../utils/formatters';
 
 export default function RentalCard({ item, isSaved = false, onToggleSave }) {
