@@ -368,6 +368,19 @@ export default function PostItemPage({ onAddListing }) {
             </div>
           </div>
 
+            <div>
+            <label className="block text-xs font-medium text-[#1D1D1F]">
+              Nearby Landmark / Short Highlight (Optional)
+            </label>
+            <input
+              type="text"
+              value={specs.landmark || ''}
+              onChange={(e) => setSpecs((prev) => ({ ...prev, landmark: e.target.value }))}
+              placeholder="e.g. 1 min to Katubedda Esoft / Near Station"
+              className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3.5 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
+            />
+          </div>
+          
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-[#1D1D1F]">Rental Rate (Rs.) *</label>

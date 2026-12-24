@@ -27,7 +27,8 @@ export const SEED_LISTINGS = [
       hasParking: true,
       separateWater: false,
       separateElectricity: true,
-      garbageDisposal: true
+      garbageDisposal: true,
+      landmark: '1 min to Katubedda Esoft'
     },
     amenities: [
       'Attach bath',
