@@ -518,5 +518,6 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
         </div>
       </div>
     </div>
+    </div>
   );
 }
