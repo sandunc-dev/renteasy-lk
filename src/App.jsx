@@ -43,60 +43,67 @@ export default function App() {
   const [loading, setLoading] = useState(true);
 
   const [savedIds, setSavedIds] = useState(() => {
-    const saved = localStorage.getItem('rentall_saved');
-    return saved ? JSON.parse(saved) : [];
+    try {
+      const saved = localStorage.getItem('rentall_saved');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
   });
 
   useEffect(() => {
-    let isMounted = true;
+    try {
+      localStorage.setItem('rentall_saved', JSON.stringify(savedIds));
+    } catch {
+      // ignore storage errors
+    }
+  }, [savedIds]);
 
-    async function fetchListings() {
-      // Fallback timer: if Supabase takes > 4s, show SEED_LISTINGS immediately
-      const fallbackTimer = setTimeout(() => {
-        if (isMounted) {
-          setListings(SEED_LISTINGS);
-          setLoading(false);
-        }
-      }, 4000);
+  useEffect(() => {
+    let active = true;
 
+    async function loadData() {
       try {
         if (!isSupabaseConfigured) {
-          clearTimeout(fallbackTimer);
           const local = localStorage.getItem('rentall_listings');
-          setListings(local ? JSON.parse(local) : SEED_LISTINGS);
+          if (active) {
+            setListings(local ? JSON.parse(local) : SEED_LISTINGS);
+            setLoading(false);
+          }
           return;
         }
 
-        const { data, error } = await supabase
+        const queryPromise = supabase
           .from('listings')
           .select('*')
           .order('created_at', { ascending: false });
 
-        clearTimeout(fallbackTimer);
-        if (!isMounted) return;
+        const timeoutPromise = new Promise((resolve) =>
+          setTimeout(() => resolve({ data: null, error: new Error('Timeout') }), 4000)
+        );
 
-        if (!error && Array.isArray(data)) {
-          const dbItems = data.map(mapFromDb);
+        const result = await Promise.race([queryPromise, timeoutPromise]);
+
+        if (!active) return;
+
+        if (result && !result.error && Array.isArray(result.data)) {
+          const dbItems = result.data.map(mapFromDb);
           setListings([...dbItems, ...SEED_LISTINGS]);
         } else {
           setListings(SEED_LISTINGS);
         }
       } catch (err) {
-        clearTimeout(fallbackTimer);
-        console.error('Supabase fetch error:', err);
-        if (isMounted) setListings(SEED_LISTINGS);
+        console.error('Error loading listings:', err);
+        if (active) setListings(SEED_LISTINGS);
       } finally {
-        if (isMounted) setLoading(false);
+        if (active) setLoading(false);
       }
     }
 
-    fetchListings();
+    loadData();
     return () => {
-      isMounted = false;
+      active = false;
     };
-  }, []);
-
-    fetchListings();
   }, []);
 
   const handleToggleSave = (id) => {
