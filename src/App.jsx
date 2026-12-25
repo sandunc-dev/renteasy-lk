@@ -48,30 +48,53 @@ export default function App() {
   });
 
   useEffect(() => {
-    localStorage.setItem('rentall_saved', JSON.stringify(savedIds));
-  }, [savedIds]);
+    let isMounted = true;
 
-  useEffect(() => {
     async function fetchListings() {
-      if (!error && data) {
-        const dbItems = data.map(mapFromDb);
-        setListings([...dbItems, ...SEED_LISTINGS]);
-      } else {
-        setListings(SEED_LISTINGS);
-      }
+      // Fallback timer: if Supabase takes > 4s, show SEED_LISTINGS immediately
+      const fallbackTimer = setTimeout(() => {
+        if (isMounted) {
+          setListings(SEED_LISTINGS);
+          setLoading(false);
+        }
+      }, 4000);
 
-      const { data, error } = await supabase
-        .from('listings')
-        .select('*')
-        .order('created_at', { ascending: false });
+      try {
+        if (!isSupabaseConfigured) {
+          clearTimeout(fallbackTimer);
+          const local = localStorage.getItem('rentall_listings');
+          setListings(local ? JSON.parse(local) : SEED_LISTINGS);
+          return;
+        }
 
-      if (!error && data) {
-        setListings(data.length > 0 ? data.map(mapFromDb) : SEED_LISTINGS);
-      } else {
-        setListings(SEED_LISTINGS);
+        const { data, error } = await supabase
+          .from('listings')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        clearTimeout(fallbackTimer);
+        if (!isMounted) return;
+
+        if (!error && Array.isArray(data)) {
+          const dbItems = data.map(mapFromDb);
+          setListings([...dbItems, ...SEED_LISTINGS]);
+        } else {
+          setListings(SEED_LISTINGS);
+        }
+      } catch (err) {
+        clearTimeout(fallbackTimer);
+        console.error('Supabase fetch error:', err);
+        if (isMounted) setListings(SEED_LISTINGS);
+      } finally {
+        if (isMounted) setLoading(false);
       }
-      setLoading(false);
     }
+
+    fetchListings();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
     fetchListings();
   }, []);
