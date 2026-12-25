@@ -426,7 +426,7 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
       </div>
 
       {/* MOBILE STICKY BOTTOM BAR */}
-      <div className="fixed inset-x-0 bottom-14 z-30 border-t border-[#E4E8EF] bg-white/95 px-4 py-2.5 backdrop-blur-md lg:hidden">
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-[#E4E8EF] bg-white/95 px-4 pt-2.5 backdrop-blur-xl lg:hidden">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3">
           <div>
             <div className="flex items-baseline gap-1">
