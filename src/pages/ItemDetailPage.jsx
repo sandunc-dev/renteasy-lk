@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import ImageGallery from '../components/listings/ImageGallery';
 import { formatCurrency, formatRateLabel, buildWhatsAppLink } from '../utils/formatters';
+import { toOwnerSlug } from '../utils/slugify';
 
 export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
   const { id } = useParams();
@@ -442,7 +443,23 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
           <section className="py-8">
             <div className="flex items-center gap-4">
               <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#14213D] text-lg font-extrabold text-white">
-                {item.ownerName?.charAt(0) || 'O'}
+                <Link
+                to={`/user/${toOwnerSlug(item.ownerName)}`}
+                className="group mb-4 flex items-center gap-3 rounded-2xl border border-gray-200/80 bg-white p-3.5 transition hover:border-[#1F4FD8]"
+              >
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#14213D] text-sm font-bold text-white">
+                  {item.ownerName.charAt(0)}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="flex items-center gap-1 truncate text-sm font-bold text-[#14213D] group-hover:text-[#1F4FD8]">
+                    <span>{item.ownerName}</span>
+                    {item.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#1F4FD8]" />}
+                  </p>
+                  <p className="text-xs font-semibold text-[#1F4FD8]">
+                    View all rentals by this owner →
+                  </p>
+                </div>
+              </Link>
               </div>
               <div>
                 <div className="flex items-center gap-2">

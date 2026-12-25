@@ -15,6 +15,7 @@ import ScrollToTop from './components/common/ScrollToTop';
 import InstallPrompt from './components/common/InstallPrompt';
 import { SEED_LISTINGS } from './data/seedData';
 import { supabase, isSupabaseConfigured } from './lib/supabaseClient';
+import PublicProfilePage from './pages/PublicProfilePage';
 
 const mapFromDb = (row) => ({
   id: row.id,
@@ -210,13 +211,12 @@ export default function App() {
                 element={<PostItemPage onAddListing={handleAddListing} />}
               />
               <Route
-                path="/profile"
+                path="/user/:slug"
                 element={
-                  <ProfilePage
+                  <PublicProfilePage
                     listings={listings}
                     savedIds={savedIds}
                     onToggleSave={handleToggleSave}
-                    onDeleteListing={handleDeleteListing}
                   />
                 }
               />
@@ -231,6 +231,7 @@ export default function App() {
                 }
               />
             </Routes>
+            
           )}
         </main>
 
