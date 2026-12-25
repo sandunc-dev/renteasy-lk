@@ -14,6 +14,8 @@ import {
   Upload,
   X,
   Check,
+  Droplets,
+  Zap,
 } from 'lucide-react';
 import { CATEGORIES } from '../data/categories';
 import { DISTRICTS, CITIES_BY_DISTRICT } from '../data/locations';
@@ -29,7 +31,22 @@ const ICON_MAP = {
   Sparkles,
 };
 
-const TOTAL_STEPS = 7;
+const SPACE_KEY_FEATURES = [
+  { id: 'Separate Entrance', si: 'වෙනම ඇතුල්වීම' },
+  { id: 'Attached Bathroom', si: 'යාබද නාන කාමරය' },
+  { id: 'Wi-Fi Included', si: 'වයි-ෆයි (Wi-Fi) ඇත' },
+  { id: 'Kitchen / Pantry Access', si: 'මුළුතැන්ගෙයි පහසුකම්' },
+  { id: 'No Kids Around (Quiet)', si: 'කුඩා ළමුන් නැති නිස්කලංක පරිසරය' },
+  { id: 'No Pets Allowed', si: 'සුරතල් සතුන් තහනම්' },
+  { id: 'Pets Allowed', si: 'සුරතල් සතුන්ට අවසර ඇත' },
+  { id: 'CCTV Security', si: 'CCTV ආරක්ෂාව' },
+  { id: '24/7 Gate Access', si: 'ඕනෑම වේලාවක ඇතුල් විය හැක' },
+  { id: 'No Smoking / Alcohol', si: 'දුම්පානය සහ මත්පැන් තහනම්' },
+  { id: 'Furnished (Bed & Desk)', si: 'ඇඳ සහ මේසය ඇත' },
+  { id: 'Tiled Floor & Ceiling Fan', si: 'ටයිල් සහ ෆෑන් ඇත' },
+];
+
+const TOTAL_STEPS = 8;
 
 export default function PostItemPage({ onAddListing }) {
   const navigate = useNavigate();
@@ -51,15 +68,23 @@ export default function PostItemPage({ onAddListing }) {
     price: '',
     rateType: 'month',
     deposit: '',
-    minDuration: '3 Months',
+    minStayCount: 3,
+    minStayUnit: 'Months',
     ownerName: '',
     ownerPhone: '',
   });
 
   const [specs, setSpecs] = useState({
     elecRate: 45,
+    waterBillType: 'fixed', // 'fixed' | 'unit' | 'free'
     waterBill: 500,
+    waterUnitRate: 40,
   });
+
+  const [selectedFeatures, setSelectedFeatures] = useState([
+    'Separate Entrance',
+    'Attached Bathroom',
+  ]);
 
   const activeCat = CATEGORIES.find((c) => c.id === form.category);
   const subTypeOptions = activeCat?.subTypes?.filter((o) => o !== 'All') || [];
@@ -70,14 +95,23 @@ export default function PostItemPage({ onAddListing }) {
   const handleCategorySelect = (catId) => {
     const catObj = CATEGORIES.find((c) => c.id === catId);
     const firstSub = catObj?.subTypes?.find((o) => o !== 'All') || '';
+    const isSpace = catId === 'spaces';
+
     setForm((prev) => ({
       ...prev,
       category: catId,
       subType: firstSub,
-      rateType: catId === 'spaces' ? 'month' : 'day',
-      minDuration: catId === 'spaces' ? '3 Months' : '1 Day',
+      rateType: isSpace ? 'month' : 'day',
+      minStayCount: isSpace ? 3 : 1,
+      minStayUnit: isSpace ? 'Months' : 'Days',
     }));
-    setSpecs(catId === 'spaces' ? { elecRate: 45, waterBill: 500 } : {});
+
+    setSpecs(
+      isSpace
+        ? { elecRate: 45, waterBillType: 'fixed', waterBill: 500, waterUnitRate: 40 }
+        : {}
+    );
+    setSelectedFeatures(isSpace ? ['Separate Entrance', 'Attached Bathroom'] : []);
     setErrorMsg('');
   };
 
@@ -88,6 +122,22 @@ export default function PostItemPage({ onAddListing }) {
       district: newDist,
       city: cities[0] || '',
     }));
+  };
+
+  const toggleFeature = (label) => {
+    setSelectedFeatures((prev) => {
+      // Prevent selecting both "No Pets Allowed" and "Pets Allowed" together
+      let filtered = prev;
+      if (label === 'No Pets Allowed') {
+        filtered = prev.filter((item) => item !== 'Pets Allowed');
+      } else if (label === 'Pets Allowed') {
+        filtered = prev.filter((item) => item !== 'No Pets Allowed');
+      }
+
+      return filtered.includes(label)
+        ? filtered.filter((item) => item !== label)
+        : [...filtered, label];
+    });
   };
 
   const handleFileChange = (e) => {
@@ -111,7 +161,7 @@ export default function PostItemPage({ onAddListing }) {
       setErrorMsg('කරුණාකර දිස්ත්‍රික්කය සහ නගරය තෝරන්න.');
       return;
     }
-    if (step === 4) {
+    if (step === 5) {
       if (!form.title.trim()) {
         setErrorMsg('කරුණාකර ඇඩ් එකට මාතෘකාවක් (Title) ලියන්න.');
         return;
@@ -121,7 +171,7 @@ export default function PostItemPage({ onAddListing }) {
         return;
       }
     }
-    if (step === 6 && (!form.price || Number(form.price) <= 0)) {
+    if (step === 7 && (!form.price || Number(form.price) <= 0)) {
       setErrorMsg('කරුණාකර කුලී මුදල (Rental Price) ඇතුළත් කරන්න.');
       return;
     }
@@ -181,18 +231,29 @@ export default function PostItemPage({ onAddListing }) {
 
     const imageUrls = await uploadPhotos();
 
-    const specLabels = [];
+    const specLabels = [...selectedFeatures];
     activeCat?.radioGroups?.forEach((rg) => {
       if (specs[rg.key] && specs[rg.key] !== 'All') specLabels.push(specs[rg.key]);
     });
     activeCat?.checkboxFilters?.forEach((cb) => {
       if (specs[cb.key]) specLabels.push(cb.label);
     });
-    activeCat?.selectGroups?.forEach((sg) => {
-      if (specs[sg.key] && specs[sg.key] !== 'All') {
-        specLabels.push(`${sg.label}: ${specs[sg.key]}`);
-      }
-    });
+
+    const formattedMinStay = `${form.minStayCount} ${
+      Number(form.minStayCount) === 1
+        ? form.minStayUnit.replace(/s$/, '')
+        : form.minStayUnit
+    }`;
+
+    const finalSpecs = {
+      ...specs,
+      minStayCount: Number(form.minStayCount),
+      minStayUnit: form.minStayUnit,
+      attachedBath:
+        specs.attachedBath || selectedFeatures.includes('Attached Bathroom'),
+      garbageDisposal:
+        specs.garbageDisposal || selectedFeatures.includes('Garbage Disposal'),
+    };
 
     const newItem = {
       id: Date.now().toString(),
@@ -204,7 +265,7 @@ export default function PostItemPage({ onAddListing }) {
       price: Number(form.price) || 0,
       rateType: form.rateType,
       deposit: Number(form.deposit) || 0,
-      minDuration: form.minDuration || '1 Day',
+      minDuration: formattedMinStay,
       district: form.district,
       city: form.city.trim() || form.district,
       ownerName: form.ownerName.trim(),
@@ -213,7 +274,7 @@ export default function PostItemPage({ onAddListing }) {
       reviewsCount: 1,
       verified: true,
       availableNow: true,
-      specs,
+      specs: finalSpecs,
       amenities: [...new Set(specLabels)],
       images: imageUrls,
     };
@@ -363,14 +424,14 @@ export default function PostItemPage({ onAddListing }) {
           </div>
         )}
 
-        {/* STEP 3: KEY FEATURES & SPECIFICATIONS */}
+        {/* STEP 3: BASIC SPECIFICATIONS */}
         {step === 3 && (
           <div>
             <h1 className="text-xl font-extrabold text-[#14213D] sm:text-2xl">
-              3. ඇතුළත් පහසුකම් තෝරන්න
+              3. මූලික විස්තර තෝරන්න
             </h1>
             <p className="mt-1 text-sm text-[#86868B]">
-              Tap the features that apply. This helps renters find your ad easily.
+              Select room layout, occupancy, and parking options.
             </p>
 
             <div className="mt-6 space-y-6">
@@ -428,51 +489,88 @@ export default function PostItemPage({ onAddListing }) {
                   </div>
                 </div>
               ))}
-
-              {activeCat?.checkboxFilters?.length > 0 && (
-                <div>
-                  <label className="block text-sm font-bold text-[#14213D]">
-                    අමතර පහසුකම් (Tap to select):
-                  </label>
-                  <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {activeCat.checkboxFilters.map((cb) => {
-                      const checked = Boolean(specs[cb.key]);
-                      return (
-                        <button
-                          key={cb.key}
-                          type="button"
-                          onClick={() =>
-                            setSpecs((prev) => ({ ...prev, [cb.key]: !prev[cb.key] }))
-                          }
-                          className={`flex min-h-[48px] items-center gap-3 rounded-2xl border-2 px-4 text-left text-sm font-semibold transition ${
-                            checked
-                              ? 'border-[#128C4A] bg-emerald-50/70 text-[#128C4A]'
-                              : 'border-gray-200 bg-white text-[#14213D]'
-                          }`}
-                        >
-                          <div
-                            className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${
-                              checked ? 'bg-[#128C4A] text-white' : 'border border-gray-300'
-                            }`}
-                          >
-                            {checked && <Check className="h-3.5 w-3.5" />}
-                          </div>
-                          <span>{cb.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         )}
 
-        {/* STEP 4: TITLE & DESCRIPTION */}
+        {/* STEP 4: KEY FEATURES & HOUSE RULES (NEW DEDICATED STEP) */}
         {step === 4 && (
           <div>
             <h1 className="text-xl font-extrabold text-[#14213D] sm:text-2xl">
-              4. ඇඩ් එකේ නම සහ විස්තරය ලියන්න
+              4. විශේෂ පහසුකම් සහ නීති (Key Features)
+            </h1>
+            <p className="mt-1 text-sm text-[#86868B]">
+              බෝඩිම් හොයන අය වැඩියෙන්ම බලන කරුණු ටික් කරන්න (Tap all that apply).
+            </p>
+
+            {form.category === 'spaces' ? (
+              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {SPACE_KEY_FEATURES.map((feat) => {
+                  const checked = selectedFeatures.includes(feat.id);
+                  return (
+                    <button
+                      key={feat.id}
+                      type="button"
+                      onClick={() => toggleFeature(feat.id)}
+                      className={`flex min-h-[54px] items-center gap-3 rounded-2xl border-2 px-4 py-2.5 text-left transition active:scale-[0.99] ${
+                        checked
+                          ? 'border-[#128C4A] bg-emerald-50/75 text-[#14213D]'
+                          : 'border-gray-200 bg-white text-[#14213D] hover:border-gray-300'
+                      }`}
+                    >
+                      <div
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${
+                          checked ? 'bg-[#128C4A] text-white' : 'border border-gray-300'
+                        }`}
+                      >
+                        {checked && <Check className="h-3.5 w-3.5" />}
+                      </div>
+                      <div>
+                        <span className="block text-sm font-bold leading-tight">{feat.id}</span>
+                        <span className="block text-[11px] text-[#86868B]">{feat.si}</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {activeCat?.checkboxFilters?.map((cb) => {
+                  const checked = Boolean(specs[cb.key]);
+                  return (
+                    <button
+                      key={cb.key}
+                      type="button"
+                      onClick={() =>
+                        setSpecs((prev) => ({ ...prev, [cb.key]: !prev[cb.key] }))
+                      }
+                      className={`flex min-h-[50px] items-center gap-3 rounded-2xl border-2 px-4 text-left text-sm font-semibold transition ${
+                        checked
+                          ? 'border-[#128C4A] bg-emerald-50/75 text-[#128C4A]'
+                          : 'border-gray-200 bg-white text-[#14213D]'
+                      }`}
+                    >
+                      <div
+                        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${
+                          checked ? 'bg-[#128C4A] text-white' : 'border border-gray-300'
+                        }`}
+                      >
+                        {checked && <Check className="h-3.5 w-3.5" />}
+                      </div>
+                      <span>{cb.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* STEP 5: TITLE & DESCRIPTION */}
+        {step === 5 && (
+          <div>
+            <h1 className="text-xl font-extrabold text-[#14213D] sm:text-2xl">
+              5. ඇඩ් එකේ නම සහ විස්තරය ලියන්න
             </h1>
             <p className="mt-1 text-sm text-[#86868B]">
               Write a clear title and a short description in Sinhala or English.
@@ -521,11 +619,11 @@ export default function PostItemPage({ onAddListing }) {
           </div>
         )}
 
-        {/* STEP 5: PHOTOS */}
-        {step === 5 && (
+        {/* STEP 6: PHOTOS */}
+        {step === 6 && (
           <div>
             <h1 className="text-xl font-extrabold text-[#14213D] sm:text-2xl">
-              5. ඡායාරූප එකතු කරන්න (Photos)
+              6. ඡායාරූප එකතු කරන්න (Photos)
             </h1>
             <p className="mt-1 text-sm text-[#86868B]">
               පැහැදිලි ඡායාරූප 1 සිට 5 දක්වා තෝරන්න (Clear photos get 3x more calls).
@@ -572,17 +670,18 @@ export default function PostItemPage({ onAddListing }) {
           </div>
         )}
 
-        {/* STEP 6: PRICING & UTILITIES */}
-        {step === 6 && (
+        {/* STEP 7: PRICING, MINIMUM STAY (NUMERIC) & WATER/ELECTRICITY BILLS */}
+        {step === 7 && (
           <div>
             <h1 className="text-xl font-extrabold text-[#14213D] sm:text-2xl">
-              6. මිල ගණන් සහ බිල්පත් විස්තර
+              7. මිල ගණන් සහ බිල්පත් විස්තර
             </h1>
             <p className="mt-1 text-sm text-[#86868B]">
-              Enter the rental price, refundable deposit (key money), and utility details.
+              Enter rental rate, deposit, minimum stay duration, and utility billing.
             </p>
 
             <div className="mt-6 space-y-5">
+              {/* Rent + Rate Type */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-sm font-bold text-[#14213D]">
@@ -615,6 +714,7 @@ export default function PostItemPage({ onAddListing }) {
                 </div>
               </div>
 
+              {/* Deposit + Numeric Minimum Stay */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-sm font-bold text-[#14213D]">
@@ -632,23 +732,45 @@ export default function PostItemPage({ onAddListing }) {
 
                 <div>
                   <label className="block text-sm font-bold text-[#14213D]">
-                    අවම කාලය (Minimum Stay)
+                    අවම කාලය (Minimum Stay) *
                   </label>
-                  <input
-                    type="text"
-                    value={form.minDuration}
-                    onChange={(e) => setForm((prev) => ({ ...prev, minDuration: e.target.value }))}
-                    placeholder="උදා: 3 Months / 1 Day"
-                    className="mt-2 h-13 w-full rounded-2xl border border-gray-300 bg-[#F5F7FA] px-4 text-base text-[#14213D] focus:border-[#1F4FD8] focus:bg-white focus:outline-none"
-                  />
+                  <div className="mt-2 flex gap-2">
+                    <input
+                      type="number"
+                      min="1"
+                      max="60"
+                      value={form.minStayCount}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          minStayCount: Math.max(1, Number(e.target.value)),
+                        }))
+                      }
+                      className="h-13 w-24 rounded-2xl border border-gray-300 bg-[#F5F7FA] px-3 text-center text-lg font-extrabold text-[#14213D] focus:border-[#1F4FD8] focus:bg-white focus:outline-none"
+                    />
+                    <select
+                      value={form.minStayUnit}
+                      onChange={(e) =>
+                        setForm((prev) => ({ ...prev, minStayUnit: e.target.value }))
+                      }
+                      className="h-13 flex-1 rounded-2xl border border-gray-300 bg-[#F5F7FA] px-3.5 text-base font-semibold text-[#14213D] focus:border-[#1F4FD8] focus:bg-white focus:outline-none"
+                    >
+                      <option value="Months">මාස (Months)</option>
+                      <option value="Days">දින (Days)</option>
+                      <option value="Weeks">සති (Weeks)</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
+              {/* Utilities Section for Spaces */}
               {form.category === 'spaces' && (
-                <div className="grid grid-cols-1 gap-4 rounded-2xl bg-[#F5F7FA] p-4 sm:grid-cols-2">
+                <div className="space-y-4 rounded-2xl border border-gray-200 bg-[#F5F7FA] p-4 sm:p-5">
+                  {/* Electricity Rate */}
                   <div>
-                    <label className="block text-xs font-bold text-[#14213D]">
-                      විදුලි ඒකකයක මිල (Rs./unit)
+                    <label className="flex items-center gap-1.5 text-sm font-bold text-[#14213D]">
+                      <Zap className="h-4 w-4 text-[#1F4FD8]" />
+                      විදුලි බිල — ඒකකයක මිල (Electricity Rs./unit)
                     </label>
                     <input
                       type="number"
@@ -657,23 +779,86 @@ export default function PostItemPage({ onAddListing }) {
                       onChange={(e) =>
                         setSpecs((prev) => ({ ...prev, elecRate: Number(e.target.value) }))
                       }
-                      className="mt-1.5 h-12 w-full rounded-xl border border-gray-300 bg-white px-3.5 text-base font-semibold"
+                      placeholder="45"
+                      className="mt-2 h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-base font-bold text-[#14213D]"
                     />
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-[#14213D]">
-                      මාසික වතුර බිල (Rs./month)
+                  {/* Water Bill Mode Selector */}
+                  <div className="border-t border-gray-200 pt-4">
+                    <label className="flex items-center gap-1.5 text-sm font-bold text-[#14213D]">
+                      <Droplets className="h-4 w-4 text-[#1F4FD8]" />
+                      වතුර බිල අය කරන ආකාරය (Water Bill)
                     </label>
-                    <input
-                      type="number"
-                      min="0"
-                      value={specs.waterBill ?? 500}
-                      onChange={(e) =>
-                        setSpecs((prev) => ({ ...prev, waterBill: Number(e.target.value) }))
-                      }
-                      className="mt-1.5 h-12 w-full rounded-xl border border-gray-300 bg-white px-3.5 text-base font-semibold"
-                    />
+
+                    <div className="mt-2.5 grid grid-cols-3 gap-2">
+                      {[
+                        { id: 'fixed', label: 'Fixed (මාසිකව)' },
+                        { id: 'unit', label: 'Per Unit (යුනිට්)' },
+                        { id: 'free', label: 'Free (නොමිලේ)' },
+                      ].map((opt) => {
+                        const active = (specs.waterBillType || 'fixed') === opt.id;
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() =>
+                              setSpecs((prev) => ({ ...prev, waterBillType: opt.id }))
+                            }
+                            className={`min-h-[44px] rounded-xl border-2 px-2 text-xs font-bold transition ${
+                              active
+                                ? 'border-[#1F4FD8] bg-[#1F4FD8] text-white'
+                                : 'border-gray-200 bg-white text-[#14213D]'
+                            }`}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Conditional Input based on Water Bill Type */}
+                    {specs.waterBillType === 'fixed' && (
+                      <div className="mt-3">
+                        <label className="block text-xs font-bold text-[#14213D]">
+                          මාසෙට වතුර බිල (Monthly Water Fee Rs.)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={specs.waterBill ?? 500}
+                          onChange={(e) =>
+                            setSpecs((prev) => ({
+                              ...prev,
+                              waterBill: Number(e.target.value),
+                            }))
+                          }
+                          placeholder="500"
+                          className="mt-1.5 h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-base font-bold text-[#14213D]"
+                        />
+                      </div>
+                    )}
+
+                    {specs.waterBillType === 'unit' && (
+                      <div className="mt-3">
+                        <label className="block text-xs font-bold text-[#14213D]">
+                          වතුර යුනිට් 1ක මිල (Price per Water Unit Rs.)
+                        </label>
+                        <input
+                          type="number"
+                          min="0"
+                          value={specs.waterUnitRate ?? 40}
+                          onChange={(e) =>
+                            setSpecs((prev) => ({
+                              ...prev,
+                              waterUnitRate: Number(e.target.value),
+                            }))
+                          }
+                          placeholder="40"
+                          className="mt-1.5 h-12 w-full rounded-xl border border-gray-300 bg-white px-4 text-base font-bold text-[#14213D]"
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
@@ -681,11 +866,11 @@ export default function PostItemPage({ onAddListing }) {
           </div>
         )}
 
-        {/* STEP 7: CONTACT & PUBLISH */}
-        {step === 7 && (
+        {/* STEP 8: CONTACT & PUBLISH */}
+        {step === 8 && (
           <div>
             <h1 className="text-xl font-extrabold text-[#14213D] sm:text-2xl">
-              7. ඔබේ නම සහ දුරකථන අංකය
+              8. ඔබේ නම සහ දුරකථන අංකය
             </h1>
             <p className="mt-1 text-sm text-[#86868B]">
               ගැනුම්කරුවන්ට ඔබව සම්බන්ධ කරගත හැකි Call / WhatsApp අංකය ඇතුළත් කරන්න.
@@ -719,14 +904,21 @@ export default function PostItemPage({ onAddListing }) {
               </div>
 
               {/* Quick Summary Box */}
-              <div className="rounded-2xl bg-[#F5F7FA] p-4 text-sm">
+              <div className="space-y-1.5 rounded-2xl bg-[#F5F7FA] p-4 text-sm">
                 <p className="font-bold text-[#14213D]">සාරාංශය (Summary):</p>
-                <p className="mt-1 text-[#14213D]/80">
+                <p className="text-[#14213D]/85">
                   <strong>{form.title}</strong> — {form.city}, {form.district}
                 </p>
-                <p className="mt-0.5 font-bold text-[#1F4FD8]">
-                  Rs. {Number(form.price || 0).toLocaleString()} / {form.rateType}
+                <p className="font-bold text-[#1F4FD8]">
+                  Rs. {Number(form.price || 0).toLocaleString()} / {form.rateType} • Min Stay:{' '}
+                  {form.minStayCount} {form.minStayUnit}
                 </p>
+                {selectedFeatures.length > 0 && (
+                  <p className="text-xs text-[#86868B]">
+                    Features: {selectedFeatures.slice(0, 4).join(', ')}
+                    {selectedFeatures.length > 4 ? ` +${selectedFeatures.length - 4} more` : ''}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -739,7 +931,7 @@ export default function PostItemPage({ onAddListing }) {
           </div>
         )}
 
-        {/* Bottom Navigation Buttons (Large Touch Targets) */}
+        {/* Bottom Navigation Buttons */}
         <div className="mt-8 flex items-center justify-between gap-3 border-t border-gray-100 pt-5">
           {step > 1 ? (
             <button

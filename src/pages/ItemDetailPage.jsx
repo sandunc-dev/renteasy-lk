@@ -31,6 +31,7 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
 
   // Monthly electricity unit estimator state (default 40 units)
   const [elecUnits, setElecUnits] = useState(40);
+  const [waterUnits, setWaterUnits] = useState(5);
   const [copied, setCopied] = useState(false);
 
   if (!item) {
@@ -59,7 +60,15 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
   const moveInTotal = baseRent + depositAmount;
 
   const elecUnitRate = Number(item.specs?.elecRate || 45);
-  const waterMonthly = Number(item.specs?.waterBill ?? (isSpace ? 500 : 0));
+  const elecUnitRate = Number(item.specs?.elecRate || 45);
+  const waterBillType = item.specs?.waterBillType || 'fixed';
+  const waterUnitRate = Number(item.specs?.waterUnitRate || 40);
+  const waterMonthly =
+    waterBillType === 'free'
+      ? 0
+      : waterBillType === 'unit'
+      ? waterUnits * waterUnitRate
+      : Number(item.specs?.waterBill ?? (isSpace ? 500 : 0));
   const elecMonthly = elecUnits * elecUnitRate;
   const estimatedMonthlyTotal = baseRent + waterMonthly + elecMonthly;
 
@@ -161,15 +170,36 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
               <span>Base monthly rent</span>
               <span className="font-semibold text-[#14213D]">{formatCurrency(baseRent)}</span>
             </div>
-            <div className="flex justify-between text-[#14213D]/75">
-              <span className="flex items-center gap-1.5">
-                <Droplets className="h-3.5 w-3.5 text-[#1F4FD8]" />
-                Water bill (fixed)
-              </span>
-              <span className="font-semibold text-[#14213D]">
-                {waterMonthly > 0 ? formatCurrency(waterMonthly) : 'Included'}
-              </span>
-            </div>
+            {waterBillType === 'unit' ? (
+              <div className="rounded-2xl bg-[#F5F7FA] p-3.5">
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-1.5 font-semibold text-[#14213D]">
+                    <Droplets className="h-4 w-4 text-[#1F4FD8]" />
+                    Water ({waterUnits} units × Rs. {waterUnitRate})
+                  </span>
+                  <span className="font-bold text-[#14213D]">{formatCurrency(waterMonthly)}</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="30"
+                  step="1"
+                  value={waterUnits}
+                  onChange={(e) => setWaterUnits(Number(e.target.value))}
+                  className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#E4E8EF] accent-[#1F4FD8]"
+                />
+              </div>
+            ) : (
+              <div className="flex justify-between text-[#14213D]/75">
+                <span className="flex items-center gap-1.5">
+                  <Droplets className="h-3.5 w-3.5 text-[#1F4FD8]" />
+                  Water bill ({waterBillType === 'free' ? 'included' : 'fixed'})
+                </span>
+                <span className="font-semibold text-[#14213D]">
+                  {waterMonthly > 0 ? formatCurrency(waterMonthly) : 'Free'}
+                </span>
+              </div>
+            )}
             <div className="flex justify-between text-[#14213D]/75">
               <span className="flex items-center gap-1.5">
                 <Trash2 className="h-3.5 w-3.5 text-[#128C4A]" />
