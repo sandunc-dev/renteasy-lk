@@ -25,6 +25,10 @@ import {
 import ImageGallery from '../components/listings/ImageGallery';
 import { formatCurrency, formatRateLabel, buildWhatsAppLink } from '../utils/formatters';
 import { toOwnerSlug } from '../utils/slugify';
+import {
+  // ... දැනට තියෙන අනිත් icons එක්ක
+  BadgeCheck,
+} from 'lucide-react';
 
 export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
   const { id } = useParams();
