@@ -11,14 +11,12 @@ import {
   CheckCircle2,
   Edit3,
   BadgeCheck,
-  MapPin,
-  Phone,
 } from 'lucide-react';
 import RentalCard from '../components/listings/RentalCard';
 import { toOwnerSlug } from '../utils/slugify';
 
 const DEFAULT_PROFILE = {
-  accountType: 'individual', // 'individual' | 'business'
+  accountType: 'individual',
   name: '',
   tagline: '',
   bio: '',
@@ -43,7 +41,7 @@ export default function ProfilePage({
 
   const [isEditing, setIsEditing] = useState(!profile.name);
   const [savedBanner, setSavedBanner] = useState(false);
-  const [activeTab, setActiveTab] = useState('listings'); // 'listings' | 'saved'
+  const [activeTab, setActiveTab] = useState('listings');
 
   const handleSaveProfile = (e) => {
     e.preventDefault();
@@ -54,12 +52,9 @@ export default function ProfilePage({
     setTimeout(() => setSavedBanner(false), 3000);
   };
 
-  // Match user's own listings by ownerName or local ownership
   const myListings = listings.filter((item) => {
     if (profile.name.trim()) {
-      return (
-        item.ownerName?.trim().toLowerCase() === profile.name.trim().toLowerCase()
-      );
+      return item.ownerName?.trim().toLowerCase() === profile.name.trim().toLowerCase();
     }
     return false;
   });
@@ -70,7 +65,6 @@ export default function ProfilePage({
   return (
     <div className="min-h-screen bg-[#F5F7FA] pb-24">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
-        {/* Top Account Card */}
         <div className="rounded-3xl border border-gray-200/90 bg-white p-6 shadow-xs sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
@@ -139,17 +133,15 @@ export default function ProfilePage({
           {savedBanner && (
             <div className="mt-4 flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-bold text-[#128C4A]">
               <CheckCircle2 className="h-4 w-4" />
-              Profile updated! Your details will now auto-fill when posting ads and appear on your public page.
+              Profile updated!
             </div>
           )}
 
-          {/* Profile Setup / Edit Form */}
           {isEditing && (
             <form
               onSubmit={handleSaveProfile}
               className="mt-6 space-y-5 border-t border-gray-100 pt-6"
             >
-              {/* Account Type Toggle: Individual vs Business / Shop */}
               <div>
                 <label className="block text-xs font-extrabold uppercase tracking-wider text-[#14213D]">
                   Account Type • ගිණුම් වර්ගය
@@ -205,19 +197,15 @@ export default function ProfilePage({
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#14213D]">
                     {profile.accountType === 'business'
-                      ? 'Business / Shop Name (ආයතනයේ නම) *'
-                      : 'Your Full Name (ඔබේ නම) *'}
+                      ? 'Business / Shop Name *'
+                      : 'Your Full Name *'}
                   </label>
                   <input
                     type="text"
                     required
                     value={profile.name}
                     onChange={(e) => setProfile((prev) => ({ ...prev, name: e.target.value }))}
-                    placeholder={
-                      profile.accountType === 'business'
-                        ? 'e.g. Kottawa Power Tools & Machinery'
-                        : 'e.g. Mrs. Priyanthi Perera'
-                    }
+                    placeholder="e.g. Mrs. Priyanthi Perera"
                     className="mt-2 h-12 w-full rounded-xl border border-gray-300 bg-[#F8FAFC] px-4 text-sm font-bold text-[#14213D] focus:border-[#1F4FD8] focus:bg-white focus:outline-none"
                   />
                 </div>
@@ -240,7 +228,7 @@ export default function ProfilePage({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-[#14213D]">
-                    Tagline / Specialty (කෙටි හැඳින්වීම)
+                    Tagline / Specialty
                   </label>
                   <input
                     type="text"
@@ -271,13 +259,13 @@ export default function ProfilePage({
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-[#14213D]">
-                  About / Shop Description (විස්තරය)
+                  About / Shop Description
                 </label>
                 <textarea
                   rows={3}
                   value={profile.bio}
                   onChange={(e) => setProfile((prev) => ({ ...prev, bio: e.target.value }))}
-                  placeholder="Write a short note about your rentals, opening hours, or terms..."
+                  placeholder="Write a short note about your rentals..."
                   className="mt-2 w-full rounded-xl border border-gray-300 bg-[#F8FAFC] p-4 text-sm text-[#14213D] focus:border-[#1F4FD8] focus:bg-white focus:outline-none"
                 />
               </div>
@@ -294,7 +282,7 @@ export default function ProfilePage({
           )}
         </div>
 
-        {/* Dual-Role Tabs: Rent Out (My Listings) vs Rent In (Saved Items) */}
+        {/* Tabs */}
         <div className="mt-7 flex gap-2">
           <button
             type="button"
@@ -323,7 +311,6 @@ export default function ProfilePage({
           </button>
         </div>
 
-        {/* Tab Content */}
         <div className="mt-6">
           {activeTab === 'listings' ? (
             myListings.length === 0 ? (
@@ -372,9 +359,6 @@ export default function ProfilePage({
           ) : savedListings.length === 0 ? (
             <div className="rounded-3xl border border-gray-200 bg-white p-10 text-center">
               <p className="text-base font-extrabold text-[#14213D]">No saved rentals yet</p>
-              <p className="mt-1 text-xs text-[#86868B]">
-                Tap the heart icon on any listing to save it here for later.
-              </p>
               <Link
                 to="/explore"
                 className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#1F4FD8] px-6 py-2.5 text-sm font-bold text-white"
