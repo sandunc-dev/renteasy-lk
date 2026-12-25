@@ -59,7 +59,15 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
   const depositAmount = Number(item.deposit || 0);
   const moveInTotal = baseRent + depositAmount;
 
+  const elecBillType = item.specs?.elecBillType || 'unit';
   const elecUnitRate = Number(item.specs?.elecRate || 45);
+  const elecMonthly =
+    elecBillType === 'free'
+      ? 0
+      : elecBillType === 'fixed'
+      ? Number(item.specs?.elecMonthly ?? 1500)
+      : elecUnits * elecUnitRate;
+
   const waterBillType = item.specs?.waterBillType || 'fixed';
   const waterUnitRate = Number(item.specs?.waterUnitRate || 40);
   const waterMonthly =
@@ -68,7 +76,7 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
       : waterBillType === 'unit'
       ? waterUnits * waterUnitRate
       : Number(item.specs?.waterBill ?? (isSpace ? 500 : 0));
-  const elecMonthly = elecUnits * elecUnitRate;
+
   const estimatedMonthlyTotal = baseRent + waterMonthly + elecMonthly;
 
   // Clean phone formatting (077 123 4567)
@@ -138,30 +146,36 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
           </div>
 
           {/* Electricity Slider Box */}
-          <div className="mb-3.5 rounded-2xl bg-[#F5F7FA] p-3.5">
-            <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="flex items-center gap-1.5 font-semibold text-[#14213D]">
-                <Zap className="h-4 w-4 text-[#1F4FD8]" />
-                Electricity ({elecUnits} units)
-              </span>
-              <span className="font-bold text-[#14213D]">{formatCurrency(elecMonthly)}</span>
-            </div>
-            <input
-              type="range"
-              min="0"
-              max="150"
-              step="5"
-              value={elecUnits}
-              onChange={(e) => setElecUnits(Number(e.target.value))}
-              aria-label="Estimated monthly electricity units"
-              className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#E4E8EF] accent-[#1F4FD8]"
-            />
-            <div className="mt-1.5 flex justify-between text-[11px] font-medium text-[#14213D]/50">
-              <span>0 units</span>
-              <span>Avg (40)</span>
-              <span>150 units</span>
-            </div>
-          </div>
+          {elecBillType === 'unit' ? (
+              <div className="rounded-2xl bg-[#F5F7FA] p-3.5">
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-1.5 font-semibold text-[#14213D]">
+                    <Zap className="h-4 w-4 text-[#1F4FD8]" />
+                    Electricity ({elecUnits} units × Rs. {elecUnitRate})
+                  </span>
+                  <span className="font-bold text-[#14213D]">{formatCurrency(elecMonthly)}</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="150"
+                  step="5"
+                  value={elecUnits}
+                  onChange={(e) => setElecUnits(Number(e.target.value))}
+                  className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#E4E8EF] accent-[#1F4FD8]"
+                />
+              </div>
+            ) : (
+              <div className="flex justify-between text-[#14213D]/75">
+                <span className="flex items-center gap-1.5">
+                  <Zap className="h-3.5 w-3.5 text-[#1F4FD8]" />
+                  Electricity bill ({elecBillType === 'free' ? 'included' : 'fixed'})
+                </span>
+                <span className="font-semibold text-[#14213D]">
+                  {elecMonthly > 0 ? formatCurrency(elecMonthly) : 'Free'}
+                </span>
+              </div>
+            )}
 
           {/* Utility Breakdown */}
           <div className="space-y-2 text-sm">
