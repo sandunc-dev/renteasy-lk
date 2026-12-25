@@ -430,8 +430,92 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
                 </p>
               </div>
               <a
-                href={`https://maps.google.com/?q=${encodeURIComponent(`${item.city},${item.district}, Sri Lanka`)}`}
+                href={`https://maps.google.com/?q=${encodeURIComponent(`${item.city}, ${item.district}, Sri Lanka`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#1F4FD8] hover:underline"
               >
+                <span>Open in Google Maps</span>
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            </div>
+          </section>
+
+          {/* Owner Card */}
+          <Link
+            to={`/user/${toOwnerSlug(item.ownerName)}`}
+            className="group mt-6 flex flex-col gap-3 rounded-2xl border border-gray-200/90 bg-white p-4 shadow-2xs transition hover:border-[#1F4FD8] sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#14213D] text-base font-extrabold text-white">
+                {item.ownerName.charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-base font-extrabold text-[#14213D] group-hover:text-[#1F4FD8]">
+                    {item.ownerName}
+                  </span>
+                  {item.verified && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-[#128C4A]">
+                      <BadgeCheck className="h-3.5 w-3.5" /> Verified host
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 text-xs font-bold text-[#1F4FD8]">
+                  View all rentals by this owner →
+                </p>
+              </div>
+            </div>
+
+            <span className="text-xs font-medium text-[#86868B] sm:text-right">
+              Typically replies within &lt; 1 hour
+            </span>
+          </Link>
+        </div>
+
+        {/* RIGHT COLUMN: STICKY SIGNATURE PRICE PANEL (Desktop Only) */}
+        <aside className="sticky top-24 hidden lg:col-span-4 lg:block">
+          {renderPriceCard()}
+        </aside>
+      </div>
+
+      {/* MOBILE STICKY BOTTOM BAR */}
+      <div className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-[#E4E8EF] bg-white/95 px-4 pt-2.5 backdrop-blur-xl lg:hidden">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3">
+          <div>
+            <div className="flex items-baseline gap-1">
+              <span className="text-base font-extrabold text-[#14213D]">
+                {formatCurrency(baseRent)}
+              </span>
+              <span className="text-xs text-[#14213D]/65">{formatRateLabel(item.rateType)}</span>
+            </div>
+            {isSpace && item.rateType === 'month' && (
+              <p className="text-[11px] font-semibold text-[#1F4FD8]">
+                Est. {formatCurrency(estimatedMonthlyTotal)}/mo
+              </p>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <a
+              href={`tel:+${rawDigits.startsWith('94') ? rawDigits : '94' + rawDigits.replace(/^0/, '')}`}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#E4E8EF] bg-white px-3.5 text-xs font-bold text-[#14213D]"
+            >
+              <Phone className="h-3.5 w-3.5 text-[#1F4FD8]" />
+              Call
+            </a>
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#128C4A] px-4 text-xs font-bold text-white"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
