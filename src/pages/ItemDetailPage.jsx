@@ -1,48 +1,51 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
-  ArrowLeft,
-  Heart,
-  Share2,
   MapPin,
   Star,
-  BadgeCheck,
   CheckCircle2,
+  Phone,
+  MessageCircle,
+  Heart,
+  Share2,
+  ChevronRight,
+  User,
+  Users,
+  Bath,
+  Utensils,
+  Bike,
   Zap,
   Droplets,
   Trash2,
-  Calendar,
-  Phone,
-  MessageCircle,
-  ShieldAlert,
+  CalendarClock,
+  Info,
   ExternalLink,
+  BadgeCheck,
 } from 'lucide-react';
+import ImageGallery from '../components/listings/ImageGallery';
+import { formatCurrency, formatRateLabel, buildWhatsAppLink } from '../utils/formatters';
 import { toOwnerSlug } from '../utils/slugify';
 
-export default function ItemDetailPage({
-  listings = [],
-  savedIds = [],
-  onToggleSave,
-}) {
+export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
   const { id } = useParams();
   const item = listings.find((l) => String(l.id) === String(id));
 
-  const [selectedImage, setSelectedImage] = useState(0);
-  const [elecUnits, setElecUnits] = useState(0);
-  const [waterUnits, setWaterUnits] = useState(0);
+  // Monthly electricity unit estimator state (default 40 units)
+  const [elecUnits, setElecUnits] = useState(40);
+  const [waterUnits, setWaterUnits] = useState(5);
+  const [copied, setCopied] = useState(false);
 
   if (!item) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-24 text-center">
-        <h2 className="text-xl font-extrabold text-[#14213D]">Listing not found</h2>
-        <p className="mt-1 text-sm text-[#86868B]">
-          මෙම දැන්වීම ඉවත් කර ඇත හෝ සබැඳිය වැරදිය.
+      <div className="mx-auto max-w-3xl px-4 py-20 text-center">
+        <h2 className="text-xl font-bold text-[#14213D]">Listing not found</h2>
+        <p className="mt-2 text-sm text-[#86868B]">
+          This item may have been removed or is currently unavailable.
         </p>
         <Link
           to="/explore"
-          className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#1F4FD8] px-6 py-2.5 text-sm font-bold text-white"
+          className="mt-5 inline-block rounded-full bg-[#1F4FD8] px-6 py-2.5 text-sm font-semibold text-white"
         >
-          <ArrowLeft className="h-4 w-4" />
           Back to Explore
         </Link>
       </div>
@@ -51,23 +54,16 @@ export default function ItemDetailPage({
 
   const isSaved = savedIds.includes(item.id);
   const isSpace = item.category === 'spaces';
-  const images =
-    item.images && item.images.length > 0
-      ? item.images
-      : [
-          'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=1200&q=80',
-        ];
 
-  const formatCurrency = (val) => `Rs. ${Number(val || 0).toLocaleString()}`;
-
-  // Utility & Monthly Cost Calculations
+  // Cost calculations
   const baseRent = Number(item.price || 0);
-  const deposit = Number(item.deposit || 0);
+  const depositAmount = Number(item.deposit || 0);
+  const moveInTotal = baseRent + depositAmount;
 
   const elecBillType = item.specs?.elecBillType || 'unit';
   const elecUnitRate = Number(item.specs?.elecRate || 45);
   const elecMonthly =
-    !isSpace || elecBillType === 'free'
+    elecBillType === 'free'
       ? 0
       : elecBillType === 'fixed'
       ? Number(item.specs?.elecMonthly ?? 1500)
@@ -76,413 +72,366 @@ export default function ItemDetailPage({
   const waterBillType = item.specs?.waterBillType || 'fixed';
   const waterUnitRate = Number(item.specs?.waterUnitRate || 40);
   const waterMonthly =
-    !isSpace || waterBillType === 'free'
+    waterBillType === 'free'
       ? 0
-      : waterBillType === 'fixed'
-      ? Number(item.specs?.waterBill ?? 500)
-      : waterUnits * waterUnitRate;
+      : waterBillType === 'unit'
+      ? waterUnits * waterUnitRate
+      : Number(item.specs?.waterBill ?? (isSpace ? 500 : 0));
 
   const estimatedMonthlyTotal = baseRent + waterMonthly + elecMonthly;
-  const moveInTotal = baseRent + deposit;
 
-  // Contact Formatting
-  const cleanPhone = (item.ownerPhone || '').replace(/\D/g, '');
-  const waPhone = cleanPhone.startsWith('0') ? `94${cleanPhone.slice(1)}` : cleanPhone;
-  const waMessage = encodeURIComponent(
-    `Hi ${item.ownerName}, I saw your listing "${item.title}" on RentAll.lk. Is it still available?`
-  );
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${item.city}, ${item.district}, Sri Lanka`
-  )}`;
+  // Clean phone formatting (077 123 4567)
+  const rawDigits = String(item.ownerPhone || '0771234567').replace(/\D/g, '');
+  const localPhone = rawDigits.startsWith('94') ? '0' + rawDigits.slice(2) : rawDigits;
+  const formattedPhone =
+    localPhone.length === 10
+      ? `${localPhone.slice(0, 3)} ${localPhone.slice(3, 6)} ${localPhone.slice(6)}`
+      : localPhone;
 
-  const handleShare = async () => {
-    const url = window.location.href;
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: item.title, url });
-      } catch {
-        // ignore cancel
-      }
-    } else {
-      navigator.clipboard?.writeText(url);
-      alert('Listing link copied to clipboard!');
+  const whatsappUrl = buildWhatsAppLink(item.ownerPhone, item.title);
+
+  const handleShare = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     }
   };
 
-  return (
-    <div className="min-h-screen bg-[#F5F7FA] pb-28">
-      <div className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8 lg:px-8">
-        {/* Top Action Bar */}
-        <div className="mb-4 flex items-center justify-between">
-          <Link
-            to="/explore"
-            className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-4 py-2 text-xs font-bold text-[#14213D] shadow-2xs transition hover:bg-gray-50"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back</span>
-          </Link>
+  // Build Key Facts array with icons
+  const keyFacts = [];
+  if (item.specs?.persons) keyFacts.push({ icon: User, label: item.specs.persons });
+  if (item.specs?.gender) {
+    const gMap = { M: 'Male only', 'M/M': 'Male sharing', 'M/F': 'Male / Female', 'F/F': 'Female only' };
+    keyFacts.push({ icon: Users, label: gMap[item.specs.gender] || item.specs.gender });
+  }
+  if (item.specs?.attachedBath) keyFacts.push({ icon: Bath, label: 'Attached bath' });
+  if (item.specs?.bedrooms) keyFacts.push({ icon: Utensils, label: item.specs.bedrooms });
+  if (item.specs?.parking && item.specs.parking !== 'No parking') {
+    keyFacts.push({ icon: Bike, label: item.specs.parking });
+  }
+  if (item.specs?.landmark) keyFacts.push({ icon: MapPin, label: item.specs.landmark });
+  if (item.specs?.transmission) keyFacts.push({ icon: CheckCircle2, label: item.specs.transmission });
+  if (item.specs?.fuel) keyFacts.push({ icon: Zap, label: item.specs.fuel });
+  if (item.specs?.driverOption) keyFacts.push({ icon: User, label: item.specs.driverOption });
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleShare}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 text-xs font-bold text-[#14213D] shadow-2xs hover:bg-gray-50"
-            >
-              <Share2 className="h-3.5 w-3.5" />
-              <span>Share</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onToggleSave && onToggleSave(item.id)}
-              className={`inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-xs font-bold shadow-2xs transition ${
-                isSaved
-                  ? 'border-rose-200 bg-rose-50 text-rose-600'
-                  : 'border-gray-200 bg-white text-[#14213D] hover:bg-gray-50'
-              }`}
-            >
-              <Heart className={`h-3.5 w-3.5 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}`} />
-              <span>{isSaved ? 'Saved' : 'Save'}</span>
-            </button>
-          </div>
+  // Reusable Signature Price Card JSX
+  const renderPriceCard = () => (
+    <div className="rounded-3xl border border-[#E4E8EF] bg-white p-6 shadow-[0_8px_30px_rgba(20,33,61,0.06)]">
+      {/* Rent & Availability Header */}
+      <div className="flex items-baseline justify-between gap-2 border-b border-[#E4E8EF] pb-5">
+        <div>
+          <span className="text-3xl font-extrabold tracking-tight text-[#14213D]">
+            {formatCurrency(baseRent)}
+          </span>
+          <span className="ml-1 text-sm font-medium text-[#14213D]/65">
+            {formatRateLabel(item.rateType)}
+          </span>
         </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-[#128C4A]">
+          <span className="h-2 w-2 rounded-full bg-[#128C4A]" />
+          Available now
+        </span>
+      </div>
 
-        {/* Title & Location Header */}
-        <div className="mb-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[#1F4FD8]/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#1F4FD8]">
-              {item.subType || item.category}
+      {/* Monthly Cost Estimator (For Spaces / Monthly Rentals) */}
+      {isSpace && item.rateType === 'month' && (
+        <div className="border-b border-[#E4E8EF] py-5">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#14213D]/60">
+              Monthly Cost Estimator
             </span>
-            {item.verified && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-[#128C4A]">
-                <BadgeCheck className="h-3.5 w-3.5" /> Verified Listing
+            {elecBillType === 'unit' && (
+              <span className="text-xs font-semibold text-[#1F4FD8]">
+                Rs. {elecUnitRate} / unit
               </span>
             )}
           </div>
 
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#14213D] sm:text-3xl">
-            {item.title}
-          </h1>
-          {item.siTitle && (
-            <p className="mt-0.5 text-sm font-semibold text-[#86868B]">{item.siTitle}</p>
+          {/* Electricity Slider Box */}
+          {elecBillType === 'unit' ? (
+            <div className="mb-3 rounded-2xl bg-[#F5F7FA] p-3.5">
+              <div className="mb-2 flex items-center justify-between text-sm">
+                <span className="flex items-center gap-1.5 font-semibold text-[#14213D]">
+                  <Zap className="h-4 w-4 text-[#1F4FD8]" />
+                  Electricity ({elecUnits} units × Rs. {elecUnitRate})
+                </span>
+                <span className="font-bold text-[#14213D]">{formatCurrency(elecMonthly)}</span>
+              </div>
+              <input
+                type="range"
+                min="0"
+                max="150"
+                step="5"
+                value={elecUnits}
+                onChange={(e) => setElecUnits(Number(e.target.value))}
+                className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#E4E8EF] accent-[#1F4FD8]"
+              />
+            </div>
+          ) : (
+            <div className="mb-2 flex justify-between text-sm text-[#14213D]/75">
+              <span className="flex items-center gap-1.5">
+                <Zap className="h-3.5 w-3.5 text-[#1F4FD8]" />
+                Electricity bill ({elecBillType === 'free' ? 'included' : 'fixed'})
+              </span>
+              <span className="font-semibold text-[#14213D]">
+                {elecMonthly > 0 ? formatCurrency(elecMonthly) : 'Free'}
+              </span>
+            </div>
           )}
 
-          <div className="mt-2.5 flex flex-wrap items-center gap-4 text-xs font-medium text-[#86868B]">
-            <span className="inline-flex items-center gap-1 text-[#14213D]">
-              <MapPin className="h-3.5 w-3.5 text-[#1F4FD8]" />
-              {item.city}, {item.district}
-            </span>
-            <span className="inline-flex items-center gap-1 font-bold text-[#14213D]">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-              {item.rating || '5.0'} ({item.reviewsCount || 1} reviews)
+          {/* Utility Breakdown */}
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between text-[#14213D]/75">
+              <span>Base monthly rent</span>
+              <span className="font-semibold text-[#14213D]">{formatCurrency(baseRent)}</span>
+            </div>
+            {waterBillType === 'unit' ? (
+              <div className="rounded-2xl bg-[#F5F7FA] p-3.5">
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <span className="flex items-center gap-1.5 font-semibold text-[#14213D]">
+                    <Droplets className="h-4 w-4 text-[#1F4FD8]" />
+                    Water ({waterUnits} units × Rs. {waterUnitRate})
+                  </span>
+                  <span className="font-bold text-[#14213D]">{formatCurrency(waterMonthly)}</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="30"
+                  step="1"
+                  value={waterUnits}
+                  onChange={(e) => setWaterUnits(Number(e.target.value))}
+                  className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#E4E8EF] accent-[#1F4FD8]"
+                />
+              </div>
+            ) : (
+              <div className="flex justify-between text-[#14213D]/75">
+                <span className="flex items-center gap-1.5">
+                  <Droplets className="h-3.5 w-3.5 text-[#1F4FD8]" />
+                  Water bill ({waterBillType === 'free' ? 'included' : 'fixed'})
+                </span>
+                <span className="font-semibold text-[#14213D]">
+                  {waterMonthly > 0 ? formatCurrency(waterMonthly) : 'Free'}
+                </span>
+              </div>
+            )}
+            <div className="flex justify-between text-[#14213D]/75">
+              <span className="flex items-center gap-1.5">
+                <Trash2 className="h-3.5 w-3.5 text-[#128C4A]" />
+                Garbage disposal
+              </span>
+              <span className="font-semibold text-[#128C4A]">Free</span>
+            </div>
+          </div>
+
+          {/* Live Estimated Monthly Total */}
+          <div className="mt-4 flex items-baseline justify-between border-t border-dashed border-[#E4E8EF] pt-3">
+            <span className="text-sm font-bold text-[#14213D]">Estimated monthly total</span>
+            <span className="text-xl font-extrabold text-[#1F4FD8]">
+              {formatCurrency(estimatedMonthlyTotal)}
             </span>
           </div>
         </div>
+      )}
 
-        {/* Main 2-Column Grid */}
-        <div className="grid grid-cols-1 gap-7 lg:grid-cols-12">
-          {/* LEFT COLUMN (7 cols): Images, Description, Amenities, Location, Owner Card */}
-          <div className="space-y-6 lg:col-span-7">
-            {/* Image Gallery */}
-            <div className="overflow-hidden rounded-3xl border border-gray-200/80 bg-white p-2 shadow-2xs">
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-gray-100">
-                <img
-                  src={images[selectedImage] || images[0]}
-                  alt={item.title}
-                  className="h-full w-full object-cover"
-                />
-              </div>
+      {/* Move-In Cost Summary (Key Money + 1st Month) */}
+      <div className="border-b border-[#E4E8EF] py-5">
+        <div className="flex items-baseline justify-between">
+          <span className="text-sm font-bold text-[#14213D]">
+            {isSpace ? 'To move in:' : 'Initial payment:'}
+          </span>
+          <span className="text-2xl font-extrabold text-[#14213D]">
+            {formatCurrency(moveInTotal)}
+          </span>
+        </div>
+        <p className="mt-1 text-xs leading-relaxed text-[#14213D]/65">
+          {depositAmount > 0
+            ? `${formatCurrency(depositAmount)} refundable deposit + ${formatCurrency(baseRent)} first ${item.rateType}`
+            : `No security deposit required • ${formatCurrency(baseRent)} first ${item.rateType}`}
+        </p>
 
-              {images.length > 1 && (
-                <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
-                  {images.map((img, idx) => (
-                    <button
-                      key={idx}
-                      type="button"
-                      onClick={() => setSelectedImage(idx)}
-                      className={`h-16 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition ${
-                        selectedImage === idx
-                          ? 'border-[#1F4FD8] opacity-100'
-                          : 'border-transparent opacity-60 hover:opacity-100'
-                      }`}
-                    >
-                      <img src={img} alt="" className="h-full w-full object-cover" />
-                    </button>
-                  ))}
-                </div>
+        {item.minDuration && (
+          <div className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#F5F7FA] px-3 py-1.5 text-xs font-semibold text-[#14213D]/80">
+            <CalendarClock className="h-3.5 w-3.5 text-[#1F4FD8]" />
+            Minimum stay: {item.minDuration}
+          </div>
+        )}
+      </div>
+
+      {/* Primary WhatsApp & Secondary Call Buttons */}
+      <div className="space-y-2.5 pt-5">
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-[#128C4A] px-5 text-sm font-bold text-white transition hover:bg-[#0F763E]"
+        >
+          <MessageCircle className="h-4 w-4" />
+          WhatsApp owner
+        </a>
+
+        <a
+          href={`tel:+${rawDigits.startsWith('94') ? rawDigits : '94' + rawDigits.replace(/^0/, '')}`}
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#E4E8EF] bg-white px-5 text-sm font-bold text-[#14213D] transition hover:bg-[#F5F7FA]"
+        >
+          <Phone className="h-4 w-4 text-[#1F4FD8]" />
+          Call {formattedPhone}
+        </a>
+      </div>
+
+      {/* Trust Note */}
+      <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs font-medium text-[#14213D]/65">
+        <Info className="h-3.5 w-3.5 shrink-0 text-[#14213D]/50" />
+        {isSpace
+          ? 'Visit the room before paying a deposit.'
+          : 'Inspect the item before paying a deposit.'}
+      </p>
+    </div>
+  );
+
+  return (
+    <div className="mx-auto max-w-[1200px] px-4 pt-4 pb-28 sm:px-6 sm:pt-7 lg:pb-16">
+      {/* Breadcrumb */}
+      <nav className="mb-4 hidden items-center gap-1.5 text-xs text-[#14213D]/60 lg:flex">
+        <Link to="/" className="hover:text-[#14213D]">Home</Link>
+        <ChevronRight className="h-3.5 w-3.5" />
+        <Link to={`/explore?category=${item.category}`} className="capitalize hover:text-[#14213D]">
+          {item.category}
+        </Link>
+        <ChevronRight className="h-3.5 w-3.5" />
+        <span className="truncate font-medium text-[#14213D]">{item.city || item.district}</span>
+      </nav>
+
+      {/* Two-Column Desktop Layout */}
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
+        {/* LEFT COLUMN (8 Cols) */}
+        <div className="lg:col-span-8">
+          {/* Gallery */}
+          <div className="mb-6 lg:mb-8">
+            <ImageGallery images={item.images} title={item.title} />
+          </div>
+
+          {/* Title, Subtitle, Meta, Share & Save */}
+          <section className="border-b border-[#E4E8EF] pb-6">
+            <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
+              {item.verified && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1F4FD8]/10 px-3 py-1 text-xs font-bold text-[#1F4FD8]">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  Verified Listing
+                </span>
               )}
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#14213D]/80">
+                <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                {item.rating || '4.9'}{' '}
+                <span className="font-normal text-[#14213D]/60">
+                  ({item.reviewsCount || 18} reviews)
+                </span>
+              </span>
             </div>
 
-            {/* Description */}
-            <div className="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-2xs">
-              <h2 className="text-lg font-extrabold text-[#14213D]">
-                About this listing / විස්තරය
-              </h2>
-              <p className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-[#14213D]/85">
-                {item.description}
-              </p>
-            </div>
-
-            {/* Amenities & Features */}
-            {item.amenities && item.amenities.length > 0 && (
-              <div className="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-2xs">
-                <h2 className="text-lg font-extrabold text-[#14213D]">
-                  What&apos;s included / පහසුකම්
-                </h2>
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {item.amenities.map((amenity, idx) => (
-                    <div
-                      key={idx}
-                      className="flex items-center gap-2.5 text-sm font-medium text-[#14213D]"
-                    >
-                      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#128C4A]" />
-                      <span>{amenity}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Location Card */}
-            <div className="flex flex-col gap-3 rounded-3xl border border-gray-200/80 bg-white p-6 shadow-2xs sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
               <div>
-                <h2 className="text-base font-extrabold text-[#14213D]">Location</h2>
-                <p className="mt-0.5 text-xs text-[#86868B]">
+                <h1 className="text-2xl font-extrabold leading-snug tracking-tight text-[#14213D] sm:text-3xl">
+                  {item.title}
+                </h1>
+                {item.siTitle && (
+                  <p className="mt-1 text-base font-medium text-[#14213D]/75">{item.siTitle}</p>
+                )}
+                <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-[#14213D]/70">
+                  <MapPin className="h-4 w-4 shrink-0 text-[#1F4FD8]" />
+                  {item.city}, {item.district}
+                </p>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleShare}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#E4E8EF] bg-white px-4 text-sm font-semibold text-[#14213D] transition hover:bg-[#F5F7FA]"
+                >
+                  <Share2 className="h-4 w-4" />
+                  <span>{copied ? 'Copied' : 'Share'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onToggleSave(item.id)}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#E4E8EF] bg-white px-4 text-sm font-semibold text-[#14213D] transition hover:bg-[#F5F7FA]"
+                >
+                  <Heart
+                    className={`h-4 w-4 ${isSaved ? 'fill-rose-500 text-rose-500' : ''}`}
+                  />
+                  <span>{isSaved ? 'Saved' : 'Save'}</span>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          {/* MOBILE ONLY: Price Card right after Title */}
+          <div className="border-b border-[#E4E8EF] py-6 lg:hidden">
+            {renderPriceCard()}
+          </div>
+
+          {/* Key Facts Icon Row */}
+          {keyFacts.length > 0 && (
+            <section className="border-b border-[#E4E8EF] py-6">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {keyFacts.map((fact, index) => {
+                  const Icon = fact.icon;
+                  return (
+                    <div
+                      key={index}
+                      className="flex items-center gap-3 rounded-2xl bg-[#F5F7FA] p-3.5"
+                    >
+                      <Icon className="h-5 w-5 shrink-0 text-[#1F4FD8]" />
+                      <span className="text-sm font-semibold text-[#14213D]">{fact.label}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* Description */}
+          <section className="border-b border-[#E4E8EF] py-8">
+            <h2 className="mb-4 text-lg font-bold text-[#14213D]">
+              About this listing / විස්තරය
+            </h2>
+            <p className="whitespace-pre-line text-[15px] leading-relaxed text-[#14213D]/85">
+              {item.description}
+            </p>
+          </section>
+
+          {/* Amenities / What's Included */}
+          {item.amenities?.length > 0 && (
+            <section className="border-b border-[#E4E8EF] py-8">
+              <h2 className="mb-5 text-lg font-bold text-[#14213D]">
+                What’s included / පහසුකම්
+              </h2>
+              <div className="grid grid-cols-1 gap-x-8 gap-y-4 text-sm font-medium text-[#14213D] sm:grid-cols-2">
+                {item.amenities.map((amenity) => (
+                  <div key={amenity} className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-[#128C4A]" />
+                    <span>{amenity}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* Location & Google Maps Link */}
+          <section className="border-b border-[#E4E8EF] py-8">
+            <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+              <div>
+                <h2 className="text-lg font-bold text-[#14213D]">Location</h2>
+                <p className="text-sm text-[#14213D]/70">
                   {item.city}, {item.district}
                   {item.specs?.landmark ? ` • ${item.specs.landmark}` : ''}
                 </p>
               </div>
               <a
-                href={mapsUrl}
+                href={`https://maps.google.com/?q=${encodeURIComponent(`${item.city},${item.district}, Sri Lanka`)}`}
                 target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1F4FD8] hover:underline"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#1F4FD8] hover:underline"
               >
-                <span>Open in Google Maps</span>
-                <ExternalLink className="h-3.5 w-3.5" />
-              </a>
-            </div>
-
-            {/* Owner / Public Storefront Card */}
-            <Link
-              to={`/user/${toOwnerSlug(item.ownerName || '')}`}
-              className="group flex flex-col gap-3 rounded-3xl border border-gray-200/90 bg-white p-5 shadow-2xs transition hover:border-[#1F4FD8] sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#14213D] text-base font-extrabold text-white">
-                  {(item.ownerName || 'O').charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-base font-extrabold text-[#14213D] group-hover:text-[#1F4FD8]">
-                      {item.ownerName}
-                    </span>
-                    {item.verified && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-[#128C4A]">
-                        <BadgeCheck className="h-3.5 w-3.5" /> Verified host
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-0.5 text-xs font-bold text-[#1F4FD8]">
-                    View all rentals by this owner →
-                  </p>
-                </div>
-              </div>
-
-              <span className="text-xs font-medium text-[#86868B] sm:text-right">
-                Typically replies within &lt; 1 hour
-              </span>
-            </Link>
-          </div>
-
-          {/* RIGHT COLUMN (5 cols): Sticky Pricing, Cost Estimator & Direct Contact */}
-          <div className="lg:col-span-5">
-            <div className="sticky top-24 rounded-3xl border border-gray-200/90 bg-white p-6 shadow-sm">
-              {/* Price Header */}
-              <div className="flex items-baseline justify-between border-b border-gray-100 pb-4">
-                <div>
-                  <span className="text-2xl font-extrabold text-[#14213D] sm:text-3xl">
-                    {formatCurrency(baseRent)}
-                  </span>
-                  <span className="ml-1 text-xs font-semibold text-[#86868B]">
-                    / {item.rateType || 'month'}
-                  </span>
-                </div>
-
-                {item.availableNow !== false && (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-[#128C4A]">
-                    <span className="h-2 w-2 rounded-full bg-[#128C4A]" />
-                    Available now
-                  </span>
-                )}
-              </div>
-
-              {/* Monthly Cost Estimator (For Spaces / Boarding) */}
-              {isSpace && (
-                <div className="mt-5 space-y-3.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#86868B]">
-                      MONTHLY COST ESTIMATOR
-                    </span>
-                    {elecBillType === 'unit' && (
-                      <span className="text-xs font-extrabold text-[#1F4FD8]">
-                        Rs. {elecUnitRate} / unit
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Electricity Slider or Fixed/Free Row */}
-                  {elecBillType === 'unit' ? (
-                    <div className="rounded-2xl bg-[#F5F7FA] p-3.5">
-                      <div className="mb-2 flex items-center justify-between text-xs sm:text-sm">
-                        <span className="flex items-center gap-1.5 font-semibold text-[#14213D]">
-                          <Zap className="h-4 w-4 text-[#1F4FD8]" />
-                          Electricity ({elecUnits} units × Rs. {elecUnitRate})
-                        </span>
-                        <span className="font-bold text-[#14213D]">
-                          {formatCurrency(elecMonthly)}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max="150"
-                        step="5"
-                        value={elecUnits}
-                        onChange={(e) => setElecUnits(Number(e.target.value))}
-                        className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#E4E8EF] accent-[#1F4FD8]"
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex justify-between text-xs sm:text-sm text-[#14213D]/80">
-                      <span className="flex items-center gap-1.5">
-                        <Zap className="h-3.5 w-3.5 text-[#1F4FD8]" />
-                        Electricity bill ({elecBillType === 'free' ? 'included' : 'fixed'})
-                      </span>
-                      <span className="font-bold text-[#14213D]">
-                        {elecMonthly > 0 ? formatCurrency(elecMonthly) : 'Free'}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Water Slider or Fixed/Free Row */}
-                  {waterBillType === 'unit' ? (
-                    <div className="rounded-2xl bg-[#F5F7FA] p-3.5">
-                      <div className="mb-2 flex items-center justify-between text-xs sm:text-sm">
-                        <span className="flex items-center gap-1.5 font-semibold text-[#14213D]">
-                          <Droplets className="h-4 w-4 text-[#1F4FD8]" />
-                          Water ({waterUnits} units × Rs. {waterUnitRate})
-                        </span>
-                        <span className="font-bold text-[#14213D]">
-                          {formatCurrency(waterMonthly)}
-                        </span>
-                      </div>
-                      <input
-                        type="range"
-                        min="0"
-                        max="50"
-                        step="1"
-                        value={waterUnits}
-                        onChange={(e) => setWaterUnits(Number(e.target.value))}
-                        className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#E4E8EF] accent-[#1F4FD8]"
-                      />
-                    </div>
-                  ) : (
-                    <div className="flex justify-between text-xs sm:text-sm text-[#14213D]/80">
-                      <span className="flex items-center gap-1.5">
-                        <Droplets className="h-3.5 w-3.5 text-[#1F4FD8]" />
-                        Water bill ({waterBillType === 'free' ? 'included' : 'fixed'})
-                      </span>
-                      <span className="font-bold text-[#14213D]">
-                        {waterMonthly > 0 ? formatCurrency(waterMonthly) : 'Free'}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Base Rent & Garbage Breakdown */}
-                  <div className="space-y-2 border-t border-gray-100 pt-3 text-xs sm:text-sm">
-                    <div className="flex justify-between text-[#14213D]/80">
-                      <span>Base monthly rent</span>
-                      <span className="font-bold text-[#14213D]">{formatCurrency(baseRent)}</span>
-                    </div>
-                    <div className="flex justify-between text-[#14213D]/80">
-                      <span className="flex items-center gap-1.5">
-                        <Trash2 className="h-3.5 w-3.5 text-[#86868B]" />
-                        Garbage disposal
-                      </span>
-                      <span className="font-bold text-[#128C4A]">Free</span>
-                    </div>
-                  </div>
-
-                  {/* Estimated Monthly Total */}
-                  <div className="flex items-center justify-between border-t border-gray-200 pt-3">
-                    <span className="text-sm font-extrabold text-[#14213D]">
-                      Estimated monthly total
-                    </span>
-                    <span className="text-lg font-extrabold text-[#1F4FD8]">
-                      {formatCurrency(estimatedMonthlyTotal)}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Move-In / Key Money & Minimum Stay Box */}
-              <div className="mt-5 rounded-2xl bg-[#F5F7FA] p-4">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-extrabold text-[#14213D]">
-                    {isSpace ? 'To move in:' : 'Total upfront:'}
-                  </span>
-                  <span className="text-base font-extrabold text-[#14213D]">
-                    {formatCurrency(moveInTotal)}
-                  </span>
-                </div>
-                <p className="mt-1 text-[11px] text-[#86868B]">
-                  {deposit > 0
-                    ? `${formatCurrency(deposit)} refundable deposit + ${formatCurrency(baseRent)} first ${item.rateType || 'month'}`
-                    : `No deposit required • ${formatCurrency(baseRent)} first ${item.rateType || 'month'}`}
-                </p>
-
-                {item.minDuration && (
-                  <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-[#14213D] shadow-2xs">
-                    <Calendar className="h-3.5 w-3.5 text-[#1F4FD8]" />
-                    <span>Minimum stay: {item.minDuration}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Direct Contact Buttons */}
-              <div className="mt-5 space-y-2.5">
-                {waPhone && (
-                  <a
-                    href={`https://wa.me/${waPhone}?text=${waMessage}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#128C4A] px-5 text-sm font-extrabold text-white shadow-xs transition hover:bg-[#0F763E] active:scale-95"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    <span>WhatsApp owner</span>
-                  </a>
-                )}
-
-                {cleanPhone && (
-                  <a
-                    href={`tel:${cleanPhone}`}
-                    className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-gray-300 bg-white px-5 text-sm font-extrabold text-[#14213D] transition hover:bg-gray-50 active:scale-95"
-                  >
-                    <Phone className="h-4 w-4 text-[#1F4FD8]" />
-                    <span>Call {item.ownerPhone}</span>
-                  </a>
-                )}
-              </div>
-
-              <p className="mt-3.5 flex items-center justify-center gap-1.5 text-center text-[11px] font-medium text-[#86868B]">
-                <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-                <span>Visit the item or room before paying a deposit.</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
