@@ -60,7 +60,6 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
   const moveInTotal = baseRent + depositAmount;
 
   const elecUnitRate = Number(item.specs?.elecRate || 45);
-  const elecUnitRate = Number(item.specs?.elecRate || 45);
   const waterBillType = item.specs?.waterBillType || 'fixed';
   const waterUnitRate = Number(item.specs?.waterUnitRate || 40);
   const waterMonthly =
