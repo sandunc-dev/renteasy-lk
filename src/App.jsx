@@ -13,6 +13,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import Loader from './components/common/Loader';
 import { SEED_LISTINGS } from './data/seedData';
 import { supabase, isSupabaseConfigured } from './lib/supabaseClient';
+import ScrollToTop from './components/common/ScrollToTop';
 
 const mapFromDb = (row) => ({
   id: row.id,
@@ -164,6 +165,11 @@ export default function App() {
 
   return (
     <BrowserRouter>
+    return (
+    <BrowserRouter>
+      <ScrollToTop />
+      <div className="flex min-h-screen flex-col bg-[#F5F5F7] text-[#1D1D1F]">
+      </div>
       <div className="flex min-h-screen flex-col bg-[#F5F5F7] text-[#1D1D1F]">
         <Navbar />
 
