@@ -211,6 +211,17 @@ export default function App() {
                 element={<PostItemPage onAddListing={handleAddListing} />}
               />
               <Route
+                path="/profile"
+                element={
+                  <ProfilePage
+                    listings={listings}
+                    savedIds={savedIds}
+                    onToggleSave={handleToggleSave}
+                    onDeleteListing={handleDeleteListing}
+                  />
+                }
+              />
+              <Route
                 path="/user/:slug"
                 element={
                   <PublicProfilePage
