@@ -9,6 +9,7 @@ import {
   SlidersHorizontal,
   ChevronDown,
   ChevronUp,
+  X,
 } from 'lucide-react';
 import RentalCard from '../components/listings/RentalCard';
 import { CATEGORIES, PRICE_RANGES } from '../data/categories';
@@ -17,6 +18,7 @@ import { DISTRICTS, CITIES_BY_DISTRICT } from '../data/locations';
 export default function ExplorePage({ listings, savedIds, onToggleSave }) {
   const [searchParams, setSearchParams] = useSearchParams();
 
+  const [searchQuery, setSearchQuery] = useState(searchParams.get('q') || '');
   const [selectedCategory, setSelectedCategory] = useState(searchParams.get('category') || 'all');
   const [selectedDistrict, setSelectedDistrict] = useState(searchParams.get('district') || 'All Sri Lanka');
   const [selectedCity, setSelectedCity] = useState(searchParams.get('city') || 'All Cities');
@@ -25,11 +27,10 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
   const [radioFilters, setRadioFilters] = useState({});
   const [checkboxFilters, setCheckboxFilters] = useState({});
   const [selectFilters, setSelectFilters] = useState({});
-
-  // Mobile filter drawer collapsed by default
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
+    setSearchQuery(searchParams.get('q') || '');
     setSelectedCategory(searchParams.get('category') || 'all');
     setSelectedDistrict(searchParams.get('district') || 'All Sri Lanka');
     setSelectedCity(searchParams.get('city') || 'All Cities');
@@ -73,6 +74,13 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
     setSearchParams(next);
   };
 
+  const clearSearchQuery = () => {
+    setSearchQuery('');
+    const next = new URLSearchParams(searchParams);
+    next.delete('q');
+    setSearchParams(next);
+  };
+
   const toggleCheckbox = (key) => {
     setCheckboxFilters((prev) => ({
       ...prev,
@@ -81,6 +89,7 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
   };
 
   const handleReset = () => {
+    setSearchQuery('');
     setSelectedCategory('all');
     setSelectedDistrict('All Sri Lanka');
     setSelectedCity('All Cities');
@@ -92,7 +101,6 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
     setSearchParams({});
   };
 
-  // Count active sub-filters for mobile badge
   const activeFilterCount = useMemo(() => {
     let count = 0;
     if (selectedSubType !== 'All') count++;
@@ -111,8 +119,25 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
 
   const filteredListings = useMemo(() => {
     const priceRange = PRICE_RANGES[selectedPriceIndex] || PRICE_RANGES[0];
+    const q = searchQuery.trim().toLowerCase();
 
     return listings.filter((item) => {
+      if (q) {
+        const haystack = [
+          item.title,
+          item.siTitle,
+          item.description,
+          item.city,
+          item.district,
+          item.subType,
+          item.specs?.landmark,
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+
       if (selectedCategory !== 'all' && item.category !== selectedCategory) return false;
       if (selectedDistrict !== 'All Sri Lanka' && item.district !== selectedDistrict) return false;
       if (selectedCity !== 'All Cities' && item.city?.toLowerCase() !== selectedCity.toLowerCase()) return false;
@@ -138,6 +163,7 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
     });
   }, [
     listings,
+    searchQuery,
     selectedCategory,
     selectedDistrict,
     selectedCity,
@@ -148,10 +174,8 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
     checkboxFilters,
   ]);
 
-  // Sidebar Filters Content (Used in both Desktop Left Sidebar & Mobile Collapsible Panel)
   const renderSidebarFilters = () => (
     <div className="space-y-5">
-      {/* Price Range (Always available) */}
       <div>
         <label className="block text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
           Price Range
@@ -169,10 +193,8 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
         </select>
       </div>
 
-      {/* Category-specific filters */}
       {activeCategoryObj ? (
         <>
-          {/* Sub-type Pills */}
           {activeCategoryObj.subTypes?.length > 0 && (
             <div className="border-t border-gray-100 pt-4">
               <span className="block text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
@@ -197,7 +219,6 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
             </div>
           )}
 
-          {/* Radio Groups (Bedrooms, Vehicle Parking, etc.) */}
           {activeCategoryObj.radioGroups?.map((rg) => (
             <div key={rg.key} className="border-t border-gray-100 pt-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
@@ -225,7 +246,6 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
             </div>
           ))}
 
-          {/* Additional Checkboxes */}
           {activeCategoryObj.checkboxFilters?.length > 0 && (
             <div className="border-t border-gray-100 pt-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
@@ -247,7 +267,6 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
             </div>
           )}
 
-          {/* Select Dropdowns (Persons, Gender, Fuel, etc.) */}
           {activeCategoryObj.selectGroups?.length > 0 && (
             <div className="grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
               {activeCategoryObj.selectGroups.map((sg) => (
@@ -283,7 +302,7 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 pb-24 sm:px-6 lg:px-8">
-      {/* Top Structured Filter Pill Bar: All Categories | District | City | Search */}
+      {/* Top Structured Filter Pill Bar */}
       <div className="mx-auto max-w-4xl rounded-3xl border border-gray-200 bg-white p-2 shadow-sm sm:rounded-full">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           {/* Category */}
@@ -355,7 +374,6 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
             </div>
           </div>
 
-          {/* Count Badge */}
           <div className="flex items-center justify-end px-2">
             <div className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white sm:w-11 sm:px-0">
               <Search className="h-4 w-4" />
@@ -365,7 +383,22 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
         </div>
       </div>
 
-      {/* MOBILE COLLAPSIBLE FILTER TOGGLE (Closed by default on mobile) */}
+      {/* Active Search Keyword Pill (If user searched from Home) */}
+      {searchQuery && (
+        <div className="mx-auto mt-3 flex max-w-4xl items-center gap-2">
+          <span className="text-xs text-[#86868B]">Search results for:</span>
+          <button
+            type="button"
+            onClick={clearSearchQuery}
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#0071E3]/10 px-3 py-1 text-xs font-bold text-[#0071E3]"
+          >
+            <span>"{searchQuery}"</span>
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Mobile Collapsible Filter Toggle */}
       <div className="mt-4 lg:hidden">
         <button
           type="button"
@@ -406,9 +439,8 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
         )}
       </div>
 
-      {/* MAIN TWO-COLUMN LAYOUT: LEFT SIDEBAR FILTERS + RIGHT LISTINGS GRID */}
+      {/* Main Two-Column Layout */}
       <div className="mt-6 grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
-        {/* LEFT SIDEBAR (Desktop Only - 3 Cols) */}
         <aside className="sticky top-20 hidden rounded-3xl border border-gray-200/90 bg-white p-5 shadow-sm lg:col-span-3 lg:block">
           <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3">
             <div className="flex items-center gap-2">
@@ -428,9 +460,7 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
           {renderSidebarFilters()}
         </aside>
 
-        {/* RIGHT LISTINGS AREA (9 Cols on Desktop) */}
         <div className="lg:col-span-9">
-          {/* Header */}
           <div className="mb-4 flex items-center justify-between">
             <div>
               <h1 className="text-xl font-bold text-[#1D1D1F]">
@@ -441,7 +471,7 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
               </p>
             </div>
 
-            {(selectedCategory !== 'all' || selectedDistrict !== 'All Sri Lanka' || activeFilterCount > 0) && (
+            {(selectedCategory !== 'all' || selectedDistrict !== 'All Sri Lanka' || activeFilterCount > 0 || searchQuery) && (
               <button
                 type="button"
                 onClick={handleReset}
@@ -452,12 +482,11 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
             )}
           </div>
 
-          {/* Results Grid */}
           {filteredListings.length === 0 ? (
             <div className="rounded-3xl border border-gray-200 bg-white p-12 text-center">
               <p className="text-base font-semibold text-[#1D1D1F]">No matching rentals found</p>
               <p className="mt-1 text-sm text-[#86868B]">
-                Try changing a filter option or selecting "All" to see more listings.
+                Try changing a filter option or clearing your search term.
               </p>
               <button
                 type="button"
