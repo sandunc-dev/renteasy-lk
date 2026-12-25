@@ -444,44 +444,35 @@ export default function ItemDetailPage({ listings, savedIds, onToggleSave }) {
           </section>
 
           {/* Owner Card */}
-          <section className="py-8">
-            <div className="flex items-center gap-4">
-              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#14213D] text-lg font-extrabold text-white">
-                <Link
-                to={`/user/${toOwnerSlug(item.ownerName)}`}
-                className="group mb-4 flex items-center gap-3 rounded-2xl border border-gray-200/80 bg-white p-3.5 transition hover:border-[#1F4FD8]"
-              >
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#14213D] text-sm font-bold text-white">
-                  {item.ownerName.charAt(0)}
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-1 truncate text-sm font-bold text-[#14213D] group-hover:text-[#1F4FD8]">
-                    <span>{item.ownerName}</span>
-                    {item.verified && <BadgeCheck className="h-4 w-4 shrink-0 text-[#1F4FD8]" />}
-                  </p>
-                  <p className="text-xs font-semibold text-[#1F4FD8]">
-                    View all rentals by this owner →
-                  </p>
-                </div>
-              </Link>
+          <Link
+            to={`/user/${toOwnerSlug(item.ownerName)}`}
+            className="group mt-6 flex flex-col gap-3 rounded-2xl border border-gray-200/90 bg-white p-4 shadow-2xs transition hover:border-[#1F4FD8] sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div className="flex items-center gap-3.5">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#14213D] text-base font-extrabold text-white">
+                {item.ownerName.charAt(0).toUpperCase()}
               </div>
               <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-base font-bold text-[#14213D]">{item.ownerName}</h2>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-base font-extrabold text-[#14213D] group-hover:text-[#1F4FD8]">
+                    {item.ownerName}
+                  </span>
                   {item.verified && (
-                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#1F4FD8]">
-                      <ShieldCheck className="h-4 w-4" />
-                      Verified host
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-[#128C4A]">
+                      <BadgeCheck className="h-3.5 w-3.5" /> Verified host
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-sm text-[#14213D]/70">
-                  Typically replies within {item.ownerResponseTime || '1 hour'}
+                <p className="mt-0.5 text-xs font-bold text-[#1F4FD8]">
+                  View all rentals by this owner →
                 </p>
               </div>
             </div>
-          </section>
-        </div>
+
+            <span className="text-xs font-medium text-[#86868B] sm:text-right">
+              Typically replies within &lt; 1 hour
+            </span>
+          </Link>
 
         {/* RIGHT COLUMN: STICKY SIGNATURE PRICE PANEL (Desktop Only) */}
         <aside className="sticky top-24 hidden lg:col-span-4 lg:block">
