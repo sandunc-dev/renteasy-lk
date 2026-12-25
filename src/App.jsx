@@ -53,11 +53,11 @@ export default function App() {
 
   useEffect(() => {
     async function fetchListings() {
-      if (!isSupabaseConfigured) {
-        const local = localStorage.getItem('rentall_listings');
-        setListings(local ? JSON.parse(local) : SEED_LISTINGS);
-        setLoading(false);
-        return;
+      if (!error && data) {
+        const dbItems = data.map(mapFromDb);
+        setListings([...dbItems, ...SEED_LISTINGS]);
+      } else {
+        setListings(SEED_LISTINGS);
       }
 
       const { data, error } = await supabase

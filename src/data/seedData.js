@@ -1,4 +1,5 @@
 export const SEED_LISTINGS = [
+  // --- SPACES & ROOMS (10 Listings) ---
   {
     id: '1',
     title: 'Furnished Boarding Room with Attached Bathroom — Moratuwa',
@@ -28,18 +29,12 @@ export const SEED_LISTINGS = [
       separateWater: false,
       separateElectricity: true,
       garbageDisposal: true,
-      landmark: '1 min to Katubedda Esoft'
+      landmark: '1 min to Katubedda Esoft',
+      elecRate: 45,
+      waterBill: 500
     },
-    amenities: [
-      'Attach bath',
-      'Bikes only parking',
-      'Separate electricity bill',
-      'Garbage disposal',
-      'Study Desk & Chair',
-      'Wi-Fi Included'
-    ],
-    description:
-      'පිරිසිදු, නිස්කලංක බෝඩිම් කාමරය මොරටුව විශ්වවිද්‍යාලය සහ ගාලු පාරට ආසන්නව (500m). Ideal for students or working professionals. Separate entrance, bike parking, attached bath, separate electricity sub-meter.',
+    amenities: ['Attach bath', 'Bikes only parking', 'Separate electricity bill', 'Garbage disposal', 'Study Desk & Chair', 'Wi-Fi Included'],
+    description: 'පිරිසිදු, නිස්කලංක බෝඩිම් කාමරය මොරටුව විශ්වවිද්‍යාලය සහ ගාලු පාරට ආසන්නව (500m). Ideal for students or working professionals. Separate entrance, bike parking, attached bath, separate electricity sub-meter.',
     images: [
       'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=1000&q=80',
       'https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=800&q=80'
@@ -47,71 +42,6 @@ export const SEED_LISTINGS = [
   },
   {
     id: '2',
-    title: 'Toyota Axio 2017 Hybrid — Self Drive / With Driver',
-    siTitle: 'ටොයෝටා ඇක්සියෝ 2017 හයිබ්‍රිඩ්',
-    category: 'vehicles',
-    subType: 'Cars',
-    price: 6500,
-    rateType: 'day',
-    deposit: 15000,
-    minDuration: '1 Day',
-    district: 'Colombo',
-    city: 'Kottawa',
-    rating: 4.9,
-    reviewsCount: 32,
-    verified: true,
-    availableNow: true,
-    ownerName: 'Kasun Jayawardena',
-    ownerPhone: '94712345678',
-    ownerResponseTime: '< 30 mins',
-    specs: {
-      transmission: 'Auto',
-      driverOption: 'Self-Drive',
-      fuel: 'Hybrid',
-      fullInsurance: true,
-      ac: true
-    },
-    amenities: ['Full Insurance', 'Air Conditioned (A/C)', 'Apple CarPlay', 'Reverse Camera', '150km/day Free'],
-    description:
-      'Well-maintained Toyota Axio 2017 WxB Hybrid available for daily or weekly rent from Kottawa. Clean interior, excellent fuel economy (20+ km/l), full comprehensive rent-a-car insurance.',
-    images: [
-      'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1000&q=80'
-    ]
-  },
-  {
-    id: '3',
-    title: 'Sony Alpha 7 IV + 24-70mm f/2.8 GM Lens Kit',
-    siTitle: 'සෝනි A7 IV කැමරා කිට්',
-    category: 'cameras',
-    subType: 'DSLR / Mirrorless',
-    price: 4500,
-    rateType: 'day',
-    deposit: 10000,
-    minDuration: '1 Day',
-    district: 'Kandy',
-    city: 'Peradeniya',
-    rating: 4.8,
-    reviewsCount: 14,
-    verified: true,
-    availableNow: true,
-    ownerName: 'Nuwan Bandara',
-    ownerPhone: '94765554433',
-    ownerResponseTime: '< 1 hour',
-    specs: {
-      brand: 'Sony',
-      extraBattery: true,
-      sdCard: true,
-      carryBag: true
-    },
-    amenities: ['Extra Batteries Included', 'Memory Card Included', 'Carry Bag / Case', 'Dual Charger'],
-    description:
-      'Professional wedding & event photography kit. Includes Sony A7 IV body, 24-70mm GM lens, two batteries, and high-speed SD card.',
-    images: [
-      'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1000&q=80'
-    ]
-  },
-  {
-    id: '4',
     title: '2 Bedroom Upstairs Annex — Nugegoda',
     siTitle: 'නුගේගොඩ උඩුමහල් ඇනෙක්සිය',
     category: 'spaces',
@@ -138,19 +68,827 @@ export const SEED_LISTINGS = [
       hasParking: true,
       separateWater: true,
       separateElectricity: true,
-      garbageDisposal: true
+      garbageDisposal: true,
+      landmark: '300m to High Level Road',
+      elecRate: 45,
+      waterBill: 0
     },
-    amenities: [
-      '2BR 1 Kitchen 1 Bath',
-      '1 Car and bike parking',
-      'Separate water bill',
-      'Separate electricity bill',
-      'Garbage disposal'
-    ],
-    description:
-      'Modern tiled upstairs annex in a peaceful residential neighborhood in Nugegoda. Separate water & electricity meters, roller gate parking for 1 car and a bike.',
+    amenities: ['2BR 1 Kitchen 1 Bath', '1 Car and bike parking', 'Separate water bill', 'Separate electricity bill', 'Garbage disposal'],
+    description: 'Modern tiled upstairs annex in a peaceful residential neighborhood in Nugegoda. Separate water & electricity meters, roller gate parking for 1 car and a bike.',
     images: [
       'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '3',
+    title: 'Ladies Boarding Room near SLIIT — Malabe',
+    siTitle: 'මාලඹේ SLIIT අසල කාන්තා බෝඩිම් කාමරය',
+    category: 'spaces',
+    subType: 'Boarding Rooms',
+    price: 11000,
+    rateType: 'month',
+    deposit: 15000,
+    minDuration: '3 Months',
+    district: 'Colombo',
+    city: 'Malabe',
+    rating: 4.8,
+    reviewsCount: 22,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Mrs. Malkanthi Silva',
+    ownerPhone: '94714455667',
+    ownerResponseTime: '< 30 mins',
+    specs: {
+      bedrooms: '1BR 1 Kitchen 1 Bath',
+      parking: 'No parking',
+      persons: '02 Person',
+      gender: 'F/F',
+      attachedBath: true,
+      hasParking: false,
+      separateWater: false,
+      separateElectricity: true,
+      garbageDisposal: true,
+      landmark: '200m to SLIIT Campus',
+      elecRate: 45,
+      waterBill: 400
+    },
+    amenities: ['Attach bath', 'Separate electricity bill', 'CCTV Security', 'Pantry & Fridge', 'Walking distance to SLIIT'],
+    description: 'Safe and clean ladies boarding room for 2 female students or office staff near SLIIT Malabe. Attached bathroom, beds, study tables, and 24/7 CCTV security.',
+    images: [
+      'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '4',
+    title: 'Single Room for Working Male — Kottawa',
+    siTitle: 'කොට්ටාව තනි කාමරය (රැකියාවේ නියුතු අයෙකුට)',
+    category: 'spaces',
+    subType: 'Boarding Rooms',
+    price: 14000,
+    rateType: 'month',
+    deposit: 25000,
+    minDuration: '3 Months',
+    district: 'Colombo',
+    city: 'Kottawa',
+    rating: 4.7,
+    reviewsCount: 9,
+    verified: true,
+    availableNow: true,
+    ownerName: 'chaminda Rathnayake',
+    ownerPhone: '94778899001',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      bedrooms: 'Single Room Only',
+      parking: 'Bikes only',
+      persons: '01 Person',
+      gender: 'M',
+      attachedBath: true,
+      hasParking: true,
+      separateWater: true,
+      separateElectricity: true,
+      garbageDisposal: true,
+      landmark: '400m to Kottawa Highway Bus Stand',
+      elecRate: 45,
+      waterBill: 300
+    },
+    amenities: ['Attach bath', 'Bikes only parking', 'Separate entrance', 'Tiled floor', 'Bed & Fan'],
+    description: 'Private single room with attached bathroom in Kottawa town. Easy access to 138 bus route and Southern Expressway interchange.',
+    images: [
+      'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '5',
+    title: 'Modern 3BR Family House — Battaramulla',
+    siTitle: 'බත්තරමුල්ල නිදන කාමර 3ක නිවස',
+    category: 'spaces',
+    subType: 'Houses',
+    price: 68000,
+    rateType: 'month',
+    deposit: 150000,
+    minDuration: '12 Months',
+    district: 'Colombo',
+    city: 'Battaramulla',
+    rating: 5.0,
+    reviewsCount: 6,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Mr. Dinesh Fernando',
+    ownerPhone: '94773344556',
+    ownerResponseTime: '< 2 hours',
+    specs: {
+      bedrooms: '3BR+ House',
+      parking: '1 Car and bike',
+      persons: 'Group',
+      gender: 'M/F',
+      attachedBath: true,
+      hasParking: true,
+      separateWater: true,
+      separateElectricity: true,
+      garbageDisposal: true,
+      landmark: '5 mins to Pelawatta Junction',
+      elecRate: 45,
+      waterBill: 0
+    },
+    amenities: ['3 Bedrooms', '2 Bathrooms', 'Roller Gate Garage', 'Garden Space', 'Separate Bills'],
+    description: 'Spacious 3-bedroom house with landscaped garden and covered car porch near Pelawatta, Battaramulla.',
+    images: [
+      'https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '6',
+    title: 'Student Room near Peradeniya University — Kandy',
+    siTitle: 'පේරාදෙණිය විශ්වවිද්‍යාලය අසල කාමරය',
+    category: 'spaces',
+    subType: 'Boarding Rooms',
+    price: 9500,
+    rateType: 'month',
+    deposit: 10000,
+    minDuration: '3 Months',
+    district: 'Kandy',
+    city: 'Peradeniya',
+    rating: 4.8,
+    reviewsCount: 15,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Mrs. Kumari Bandara',
+    ownerPhone: '94716677889',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      bedrooms: '1BR 1 Kitchen 1 Bath',
+      parking: 'Bikes only',
+      persons: '02 Person',
+      gender: 'M/M',
+      attachedBath: false,
+      hasParking: true,
+      separateWater: false,
+      separateElectricity: true,
+      garbageDisposal: true,
+      landmark: '600m to Galaha Junction',
+      elecRate: 45,
+      waterBill: 250
+    },
+    amenities: ['Study Desks', 'Shared Kitchen', 'Bike Parking', 'Quiet Environment'],
+    description: 'Affordable and peaceful student room near Peradeniya campus. Suitable for two male students.',
+    images: [
+      'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '7',
+    title: '1BR Cozy Couple Annex — Kadawatha',
+    siTitle: 'කඩවත අලුත් ඇනෙක්සිය',
+    category: 'spaces',
+    subType: 'Annexes',
+    price: 24000,
+    rateType: 'month',
+    deposit: 50000,
+    minDuration: '6 Months',
+    district: 'Gampaha',
+    city: 'Kadawatha',
+    rating: 4.7,
+    reviewsCount: 8,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Nuwan Perera',
+    ownerPhone: '94769988776',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      bedrooms: '1BR 1 Kitchen 1 Bath',
+      parking: '1 Car',
+      persons: 'Couple',
+      gender: 'M/F',
+      attachedBath: true,
+      hasParking: true,
+      separateWater: true,
+      separateElectricity: true,
+      garbageDisposal: true,
+      landmark: '800m to Kadawatha Town',
+      elecRate: 45,
+      waterBill: 0
+    },
+    amenities: ['Attach bath', '1 Car parking', 'Separate water bill', 'Separate electricity bill'],
+    description: 'Newly built 1-bedroom annex ideal for a working couple. Separate entrance and car parking space.',
+    images: [
+      'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '8',
+    title: 'Commercial Office Space — Maharagama',
+    siTitle: 'මහරගම කාර්යාල ගොඩනැගිලි කොටස',
+    category: 'spaces',
+    subType: 'Offices',
+    price: 55000,
+    rateType: 'month',
+    deposit: 110000,
+    minDuration: '12 Months',
+    district: 'Colombo',
+    city: 'Maharagama',
+    rating: 4.9,
+    reviewsCount: 5,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Lanka Properties',
+    ownerPhone: '94771122334',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      bedrooms: '2BR 1 Kitchen 1 Bath',
+      parking: '1 Car and bike',
+      persons: 'Group',
+      gender: 'M/F',
+      attachedBath: true,
+      hasParking: true,
+      separateWater: true,
+      separateElectricity: true,
+      garbageDisposal: true,
+      landmark: 'Facing High Level Road',
+      elecRate: 55,
+      waterBill: 0
+    },
+    amenities: ['Main Road Facing', 'A/C Ready', 'Washroom', 'Customer Parking'],
+    description: '1,100 sq.ft first-floor commercial office space facing High Level Road, Maharagama.',
+    images: [
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+
+  // --- VEHICLES (6 Listings) ---
+  {
+    id: '9',
+    title: 'Toyota Axio 2017 Hybrid — Self Drive / With Driver',
+    siTitle: 'ටොයෝටා ඇක්සියෝ 2017 හයිබ්‍රිඩ්',
+    category: 'vehicles',
+    subType: 'Cars',
+    price: 6500,
+    rateType: 'day',
+    deposit: 15000,
+    minDuration: '1 Day',
+    district: 'Colombo',
+    city: 'Kottawa',
+    rating: 4.9,
+    reviewsCount: 32,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Kasun Jayawardena',
+    ownerPhone: '94712345678',
+    ownerResponseTime: '< 30 mins',
+    specs: {
+      transmission: 'Auto',
+      driverOption: 'Self-Drive',
+      fuel: 'Hybrid',
+      fullInsurance: true,
+      ac: true,
+      landmark: 'Free delivery to Kottawa / Pannipitiya'
+    },
+    amenities: ['Full Insurance', 'Air Conditioned (A/C)', 'Apple CarPlay', 'Reverse Camera', '150km/day Free'],
+    description: 'Well-maintained Toyota Axio 2017 WxB Hybrid available for daily or weekly rent from Kottawa. Clean interior, excellent fuel economy (20+ km/l).',
+    images: [
+      'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '10',
+    title: 'Bajaj Pulsar NS200 ABS — Daily / Weekly Bike Rent',
+    siTitle: 'බජාජ් පල්සර් NS200 යතුරුපැදිය',
+    category: 'vehicles',
+    subType: 'Bikes & Scooters',
+    price: 2200,
+    rateType: 'day',
+    deposit: 5000,
+    minDuration: '1 Day',
+    district: 'Colombo',
+    city: 'Nugegoda',
+    rating: 4.8,
+    reviewsCount: 19,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Tharindu Motors',
+    ownerPhone: '94764433221',
+    ownerResponseTime: '< 30 mins',
+    specs: {
+      transmission: 'Manual',
+      driverOption: 'Self-Drive',
+      fuel: 'Petrol',
+      fullInsurance: true,
+      ac: false,
+      landmark: '2 Helmets + Phone Holder Free'
+    },
+    amenities: ['Dual-Channel ABS', '2 Full-Face Helmets', 'Comprehensive Insurance', 'Unlimited Mileage'],
+    description: 'Smooth running Bajaj Pulsar NS200 for city rides or outstation trips. Includes 2 clean helmets and mobile mount.',
+    images: [
+      'https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '11',
+    title: 'Suzuki Alto 2016 Manual — Budget City Car',
+    siTitle: 'සුසුකි ඇල්ටෝ 2016 (අඩු ඉන්ධන පිරිවැය)',
+    category: 'vehicles',
+    subType: 'Cars',
+    price: 3800,
+    rateType: 'day',
+    deposit: 10000,
+    minDuration: '2 Days',
+    district: 'Gampaha',
+    city: 'Negombo',
+    rating: 4.7,
+    reviewsCount: 24,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Roshan Travels',
+    ownerPhone: '94775566778',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      transmission: 'Manual',
+      driverOption: 'Self-Drive',
+      fuel: 'Petrol',
+      fullInsurance: true,
+      ac: true,
+      landmark: '10 mins from Katunayake Airport'
+    },
+    amenities: ['Air Conditioned (A/C)', 'Full Insurance', '18 km/l Fuel Efficiency', 'USB Audio'],
+    description: 'Economical Suzuki Alto 800 in great mechanical condition. Ideal for daily errands and budget trips.',
+    images: [
+      'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '12',
+    title: 'Toyota KDH Highroof Van (14 Seater) With Driver',
+    siTitle: 'ටොයෝටා KDH වෑන් රථය (රියදුරු සමඟ)',
+    category: 'vehicles',
+    subType: 'Vans',
+    price: 14500,
+    rateType: 'day',
+    deposit: 5000,
+    minDuration: '1 Day',
+    district: 'Kandy',
+    city: 'Kandy Town',
+    rating: 4.9,
+    reviewsCount: 27,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Hill Country Tours',
+    ownerPhone: '94718899223',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      transmission: 'Auto',
+      driverOption: 'With Driver',
+      fuel: 'Diesel',
+      fullInsurance: true,
+      ac: true,
+      landmark: 'Upcountry & Islandwide Trips'
+    },
+    amenities: ['Dual A/C', 'Adjustable Seats', 'Experienced Driver', 'Luggage Rack'],
+    description: 'Comfortable 14-seater Toyota KDH van with friendly, experienced driver for family trips, weddings, and airport drops.',
+    images: [
+      'https://images.unsplash.com/photo-1570125909232-eb263c188f7e?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '13',
+    title: 'Honda Dio Scooter — Galle & Unawatuna',
+    siTitle: 'හොන්ඩා ඩියෝ ස්කූටරය',
+    category: 'vehicles',
+    subType: 'Bikes & Scooters',
+    price: 1800,
+    rateType: 'day',
+    deposit: 3000,
+    minDuration: '1 Day',
+    district: 'Galle',
+    city: 'Unawatuna',
+    rating: 4.9,
+    reviewsCount: 41,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Southern Rides',
+    ownerPhone: '94779911223',
+    ownerResponseTime: '< 15 mins',
+    specs: {
+      transmission: 'Auto',
+      driverOption: 'Self-Drive',
+      fuel: 'Petrol',
+      fullInsurance: true,
+      ac: false,
+      landmark: 'Hotel drop-off in Galle / Unawatuna'
+    },
+    amenities: ['2 Helmets', 'Unlimited Mileage', 'Full Insurance'],
+    description: 'Easy-to-ride Honda Dio scooter for coastal trips around Galle Fort, Unawatuna, and Hikkaduwa.',
+    images: [
+      'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+
+  // --- CAMERAS & GEAR (4 Listings) ---
+  {
+    id: '14',
+    title: 'Sony Alpha 7 IV + 24-70mm f/2.8 GM Lens Kit',
+    siTitle: 'සෝනි A7 IV කැමරා කිට්',
+    category: 'cameras',
+    subType: 'DSLR / Mirrorless',
+    price: 4500,
+    rateType: 'day',
+    deposit: 10000,
+    minDuration: '1 Day',
+    district: 'Kandy',
+    city: 'Peradeniya',
+    rating: 4.8,
+    reviewsCount: 14,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Nuwan Bandara',
+    ownerPhone: '94765554433',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      brand: 'Sony',
+      extraBattery: true,
+      sdCard: true,
+      carryBag: true,
+      landmark: 'Kandy & Peradeniya pickup'
+    },
+    amenities: ['Extra Batteries Included', 'Memory Card Included', 'Carry Bag / Case', 'Dual Charger'],
+    description: 'Professional wedding & event photography kit. Includes Sony A7 IV body, 24-70mm GM lens, two batteries, and high-speed SD card.',
+    images: [
+      'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '15',
+    title: 'Canon EOS 700D + 18-135mm IS STM Portrait Kit',
+    siTitle: 'කැනන් 700D කැමරාව සහ 18-135mm ලෙන්ස් එක',
+    category: 'cameras',
+    subType: 'DSLR / Mirrorless',
+    price: 2000,
+    rateType: 'day',
+    deposit: 5000,
+    minDuration: '1 Day',
+    district: 'Colombo',
+    city: 'Pannipitiya',
+    rating: 4.9,
+    reviewsCount: 16,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Sandun Chathuranga',
+    ownerPhone: '94771239876',
+    ownerResponseTime: '< 30 mins',
+    specs: {
+      brand: 'Canon',
+      extraBattery: true,
+      sdCard: true,
+      carryBag: true,
+      landmark: 'Pannipitiya / Kottawa area'
+    },
+    amenities: ['32GB SD Card', '2 Batteries', 'Canon Shoulder Bag', 'UV Lens Filter'],
+    description: 'Great all-round DSLR kit for portraits, graduations, and travel shoots. Sharp 18-135mm STM zoom lens included.',
+    images: [
+      'https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '16',
+    title: 'DJI Mini 4 Pro Fly More Combo Drone',
+    siTitle: 'DJI Mini 4 Pro ඩ්‍රෝන් කැමරාව',
+    category: 'cameras',
+    subType: 'Drones',
+    price: 5500,
+    rateType: 'day',
+    deposit: 15000,
+    minDuration: '1 Day',
+    district: 'Colombo',
+    city: 'Battaramulla',
+    rating: 5.0,
+    reviewsCount: 9,
+    verified: true,
+    availableNow: true,
+    ownerName: 'AeroVision LK',
+    ownerPhone: '94774455112',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      brand: 'DJI',
+      extraBattery: true,
+      sdCard: true,
+      carryBag: true,
+      landmark: '3 Intelligent Flight Batteries'
+    },
+    amenities: ['4K 60fps HDR', '3 Batteries (90 mins total)', 'RC2 Screen Controller', '64GB Extreme Card'],
+    description: 'Sub-249g 4K vertical & horizontal shooting drone with omnidirectional obstacle sensing and 3 batteries.',
+    images: [
+      'https://images.unsplash.com/photo-1507582020474-9a35b7d455d9?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '17',
+    title: 'DJI Osmo Mobile 6 Smartphone Gimbal',
+    siTitle: 'DJI ස්මාර්ට්ෆෝන් ගිම්බල් එක',
+    category: 'cameras',
+    subType: 'Gimbals & Audio',
+    price: 1200,
+    rateType: 'day',
+    deposit: 3000,
+    minDuration: '1 Day',
+    district: 'Kurunegala',
+    city: 'Kurunegala Town',
+    rating: 4.8,
+    reviewsCount: 7,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Kavindu Media',
+    ownerPhone: '94713322114',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      brand: 'DJI',
+      extraBattery: false,
+      sdCard: false,
+      carryBag: true,
+      landmark: 'Kurunegala clock tower pickup'
+    },
+    amenities: ['Built-in Extension Rod', 'Magnetic Phone Clamp', 'Mini Tripod', 'Carry Pouch'],
+    description: 'Stabilized 3-axis phone gimbal for TikTok, Instagram Reels, and wedding highlight videos.',
+    images: [
+      'https://images.unsplash.com/photo-1589872307379-0ffdf9829123?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+
+  // --- TOOLS & EQUIPMENT (3 Listings) ---
+  {
+    id: '18',
+    title: 'Bosch GBH 2-26 Rotary Hammer Drill',
+    siTitle: 'බොෂ් කොන්ක්‍රීට් ඩ්‍රිල් මැෂිම',
+    category: 'tools',
+    subType: 'Power Tools',
+    price: 1500,
+    rateType: 'day',
+    deposit: 4000,
+    minDuration: '1 Day',
+    district: 'Colombo',
+    city: 'Homagama',
+    rating: 4.9,
+    reviewsCount: 13,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Pradeep Hardware Rentals',
+    ownerPhone: '94776655443',
+    ownerResponseTime: '< 30 mins',
+    specs: {
+      powerSource: 'Electric',
+      deliveryAvailable: true,
+      operatorAvailable: false,
+      landmark: 'Includes SDS Drill Bits'
+    },
+    amenities: ['800W Heavy Duty', 'SDS-Plus Bits Set', 'Carry Case', 'Site Delivery Available'],
+    description: 'Heavy-duty Bosch rotary hammer drill for concrete drilling and light chiseling work.',
+    images: [
+      'https://images.unsplash.com/photo-1504148455328-c376907d081c?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '19',
+    title: '3.5kVA Silent Petrol Generator',
+    siTitle: '3.5kVA ජෙනරේටරය',
+    category: 'tools',
+    subType: 'Generators',
+    price: 3500,
+    rateType: 'day',
+    deposit: 8000,
+    minDuration: '1 Day',
+    district: 'Gampaha',
+    city: 'Kiribathgoda',
+    rating: 4.8,
+    reviewsCount: 10,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Metro Power Hire',
+    ownerPhone: '94772211998',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      powerSource: 'Fuel',
+      deliveryAvailable: true,
+      operatorAvailable: false,
+      landmark: 'Ideal for outdoor events & sites'
+    },
+    amenities: ['Key Start', 'AVR Voltage Stabilizer', '2x 15A Plug Outlets', 'Delivery Available'],
+    description: 'Reliable 3.5kVA portable generator for construction power tools, home backup, or small outdoor functions.',
+    images: [
+      'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '20',
+    title: '16ft Aluminium Extension Ladder',
+    siTitle: 'අඩි 16 ඇලුමිනියම් ඉණිමඟ',
+    category: 'tools',
+    subType: 'Ladders & Scaffolding',
+    price: 900,
+    rateType: 'day',
+    deposit: 2500,
+    minDuration: '1 Day',
+    district: 'Kalutara',
+    city: 'Panadura',
+    rating: 4.7,
+    reviewsCount: 6,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Saman Enterprises',
+    ownerPhone: '94715544332',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      powerSource: 'Cordless / Battery',
+      deliveryAvailable: true,
+      operatorAvailable: false,
+      landmark: 'Panadura / Moratuwa delivery'
+    },
+    amenities: ['Anti-Slip Rubber Feet', '150kg Load Capacity', 'Lightweight Aluminium'],
+    description: 'Sturdy 16-foot extendable aluminium ladder for painting, CCTV installation, and roof maintenance.',
+    images: [
+      'https://images.unsplash.com/photo-1513467535987-fd81bc7d62f8?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+
+  // --- CAMPING & OUTDOOR (2 Listings) ---
+  {
+    id: '21',
+    title: '4-Person Waterproof Camping Tent + LED Lamp',
+    siTitle: '4 දෙනෙකුට සුදුසු කෑම්පින් ටෙන්ට් එක',
+    category: 'camping',
+    subType: 'Tents',
+    price: 1400,
+    rateType: 'day',
+    deposit: 3000,
+    minDuration: '1 Day',
+    district: 'Kandy',
+    city: 'Kandy Town',
+    rating: 4.9,
+    reviewsCount: 25,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Knuckles Camp Gear',
+    ownerPhone: '94767788990',
+    ownerResponseTime: '< 30 mins',
+    specs: {
+      capacity: '3-4 Person',
+      waterproof: true,
+      mattressIncluded: true,
+      landmark: 'Ideal for Knuckles & Hanthana'
+    },
+    amenities: ['Double Layer Rainfly', '2 Sleeping Mats', 'Rechargeable Camp Light', 'Carry Bag'],
+    description: 'Double-layer waterproof dome tent tested for Sri Lankan hill country weather. Easy 5-minute setup.',
+    images: [
+      'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '22',
+    title: 'Portable Camping Gas Stove + BBQ Grill Set',
+    siTitle: 'කෑම්පින් ගෑස් ලිප සහ BBQ ග්‍රිල් සෙට් එක',
+    category: 'camping',
+    subType: 'Cooking Gear',
+    price: 1000,
+    rateType: 'day',
+    deposit: 2000,
+    minDuration: '1 Day',
+    district: 'Colombo',
+    city: 'Maharagama',
+    rating: 4.8,
+    reviewsCount: 11,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Outdoor LK',
+    ownerPhone: '94778811223',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      capacity: '5+ Group',
+      waterproof: false,
+      mattressIncluded: false,
+      landmark: 'Maharagama / Kottawa pickup'
+    },
+    amenities: ['Windproof Burner', 'Foldable Charcoal Grill', 'Tongs & Skewers', 'Hard Case'],
+    description: 'Compact camping butane stove and foldable stainless BBQ grill for group outings and beach camping.',
+    images: [
+      'https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+
+  // --- ELECTRONICS (2 Listings) ---
+  {
+    id: '23',
+    title: 'Epson Full HD Projector + 100" Tripod Screen',
+    siTitle: 'Epson ප්‍රොජෙක්ටරය සහ තිරය (Cricket / Movies)',
+    category: 'electronics',
+    subType: 'Projectors',
+    price: 3500,
+    rateType: 'day',
+    deposit: 8000,
+    minDuration: '1 Day',
+    district: 'Colombo',
+    city: 'Rajagiriya',
+    rating: 4.9,
+    reviewsCount: 17,
+    verified: true,
+    availableNow: true,
+    ownerName: 'AV Tech Rentals',
+    ownerPhone: '94773311445',
+    ownerResponseTime: '< 30 mins',
+    specs: {
+      cablesIncluded: true,
+      deliveryAvailable: true,
+      landmark: 'HDMI + Wi-Fi Screen Mirroring'
+    },
+    amenities: ['3600 Lumens Bright', '100-inch Screen Included', 'HDMI & Extension Cord', 'Delivery Available'],
+    description: 'Crystal clear Epson projector with 100-inch foldable screen for office presentations, outdoor movie nights, or ODI cricket match screenings.',
+    images: [
+      'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '24',
+    title: 'JBL PartyBox 310 Wireless Speaker + 2 Mics',
+    siTitle: 'JBL PartyBox 310 සවුන්ඩ් සිස්ටම් එක',
+    category: 'electronics',
+    subType: 'Sound Systems',
+    price: 4000,
+    rateType: 'day',
+    deposit: 10000,
+    minDuration: '1 Day',
+    district: 'Matara',
+    city: 'Matara Town',
+    rating: 5.0,
+    reviewsCount: 21,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Rhythm Sounds Matara',
+    ownerPhone: '94719988445',
+    ownerResponseTime: '< 30 mins',
+    specs: {
+      cablesIncluded: true,
+      deliveryAvailable: true,
+      landmark: '18-hour battery + LED party lights'
+    },
+    amenities: ['240W Bass Sound', '2 Wireless Microphones', 'Bluetooth 5.1', 'Wheels & Handle'],
+    description: 'Powerful JBL PartyBox 310 with 2 wireless karaoke mics for birthday parties, get-togethers, and beach gatherings.',
+    images: [
+      'https://images.unsplash.com/photo-1545454675-3531b543be5d?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+
+  // --- EVENTS & PARTIES (2 Listings) ---
+  {
+    id: '25',
+    title: '20x20ft White Canopy Marquee Tent + 30 Chairs',
+    siTitle: '20x20 උත්සව කූඩාරම සහ පුටු 30',
+    category: 'events',
+    subType: 'Marquee Tents',
+    price: 9500,
+    rateType: 'day',
+    deposit: 5000,
+    minDuration: '1 Day',
+    district: 'Colombo',
+    city: 'Piliyandala',
+    rating: 4.8,
+    reviewsCount: 14,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Lassana Party Rentals',
+    ownerPhone: '94776611229',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      setupIncluded: true,
+      landmark: 'Free transport within 10km of Piliyandala'
+    },
+    amenities: ['Waterproof White Canopy', '30 Plastic Chairs', '2 Banquet Tables', 'Setup & Transport Included'],
+    description: 'Complete home party & almsgiving (Dana) package including 20x20ft canopy tent, 30 chairs, and 2 buffet tables with full setup.',
+    images: [
+      'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1000&q=80'
+    ]
+  },
+  {
+    id: '26',
+    title: 'Warm Fairy Light & Garden Party Lighting Pack',
+    siTitle: 'උත්සව සඳහා ෆෙයරි ලයිට් සෙට් එක',
+    category: 'events',
+    subType: 'Decorations',
+    price: 2800,
+    rateType: 'day',
+    deposit: 3000,
+    minDuration: '1 Day',
+    district: 'Kurunegala',
+    city: 'Melsiripura',
+    rating: 4.9,
+    reviewsCount: 8,
+    verified: true,
+    availableNow: true,
+    ownerName: 'Glow Events',
+    ownerPhone: '94714422889',
+    ownerResponseTime: '< 1 hour',
+    specs: {
+      setupIncluded: true,
+      landmark: '100m Warm White Bulbs + Backdrop'
+    },
+    amenities: ['100m Warm LED Strings', 'Outdoor Waterproof', 'Extension Reels', 'Easy Setup'],
+    description: 'Warm aesthetic string lights for home engagements, birthday dinners, and outdoor night events.',
+    images: [
+      'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=1000&q=80'
     ]
   }
 ];

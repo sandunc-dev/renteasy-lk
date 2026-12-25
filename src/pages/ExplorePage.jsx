@@ -1,6 +1,15 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Search, MapPin, Building2, Layers, RotateCcw, SlidersHorizontal, ChevronDown, ChevronUp } from 'lucide-react';
+import {
+  Search,
+  MapPin,
+  Building2,
+  Layers,
+  RotateCcw,
+  SlidersHorizontal,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
 import RentalCard from '../components/listings/RentalCard';
 import { CATEGORIES, PRICE_RANGES } from '../data/categories';
 import { DISTRICTS, CITIES_BY_DISTRICT } from '../data/locations';
@@ -16,7 +25,9 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
   const [radioFilters, setRadioFilters] = useState({});
   const [checkboxFilters, setCheckboxFilters] = useState({});
   const [selectFilters, setSelectFilters] = useState({});
-  const [filtersExpanded, setFiltersExpanded] = useState(true);
+
+  // Mobile filter drawer collapsed by default
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   useEffect(() => {
     setSelectedCategory(searchParams.get('category') || 'all');
@@ -37,7 +48,6 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
     setRadioFilters({});
     setCheckboxFilters({});
     setSelectFilters({});
-    setFiltersExpanded(true);
 
     const next = new URLSearchParams(searchParams);
     if (catId === 'all') next.delete('category');
@@ -82,6 +92,23 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
     setSearchParams({});
   };
 
+  // Count active sub-filters for mobile badge
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (selectedSubType !== 'All') count++;
+    if (selectedPriceIndex !== 0) count++;
+    Object.values(radioFilters).forEach((v) => {
+      if (v && v !== 'All') count++;
+    });
+    Object.values(selectFilters).forEach((v) => {
+      if (v && v !== 'All') count++;
+    });
+    Object.values(checkboxFilters).forEach((v) => {
+      if (v) count++;
+    });
+    return count;
+  }, [selectedSubType, selectedPriceIndex, radioFilters, selectFilters, checkboxFilters]);
+
   const filteredListings = useMemo(() => {
     const priceRange = PRICE_RANGES[selectedPriceIndex] || PRICE_RANGES[0];
 
@@ -92,19 +119,16 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
       if (selectedSubType !== 'All' && item.subType !== selectedSubType) return false;
       if (item.price < priceRange.min || item.price > priceRange.max) return false;
 
-      // Radio filters (e.g., bedrooms, parking, transmission)
       for (const [key, val] of Object.entries(radioFilters)) {
         if (!val || val === 'All') continue;
         if (item.specs?.[key] !== val) return false;
       }
 
-      // Select filters (e.g., persons, gender, fuel)
       for (const [key, val] of Object.entries(selectFilters)) {
         if (!val || val === 'All') continue;
         if (item.specs?.[key] !== val) return false;
       }
 
-      // Checkbox filters (e.g., attachedBath, separateWater, separateElectricity, garbageDisposal)
       for (const [key, isChecked] of Object.entries(checkboxFilters)) {
         if (!isChecked) continue;
         if (!item.specs?.[key]) return false;
@@ -123,6 +147,139 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
     selectFilters,
     checkboxFilters,
   ]);
+
+  // Sidebar Filters Content (Used in both Desktop Left Sidebar & Mobile Collapsible Panel)
+  const renderSidebarFilters = () => (
+    <div className="space-y-5">
+      {/* Price Range (Always available) */}
+      <div>
+        <label className="block text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
+          Price Range
+        </label>
+        <select
+          value={selectedPriceIndex}
+          onChange={(e) => setSelectedPriceIndex(Number(e.target.value))}
+          className="mt-2 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3 py-2.5 text-sm font-medium text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+        >
+          {PRICE_RANGES.map((r, idx) => (
+            <option key={r.label} value={idx}>
+              {r.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {/* Category-specific filters */}
+      {activeCategoryObj ? (
+        <>
+          {/* Sub-type Pills */}
+          {activeCategoryObj.subTypes?.length > 0 && (
+            <div className="border-t border-gray-100 pt-4">
+              <span className="block text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
+                Type
+              </span>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {activeCategoryObj.subTypes.map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => setSelectedSubType(st)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                      selectedSubType === st
+                        ? 'bg-[#0071E3] text-white shadow-sm'
+                        : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-gray-200/70'
+                    }`}
+                  >
+                    {st}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Radio Groups (Bedrooms, Vehicle Parking, etc.) */}
+          {activeCategoryObj.radioGroups?.map((rg) => (
+            <div key={rg.key} className="border-t border-gray-100 pt-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
+                {rg.label}
+              </h3>
+              <div className="mt-2.5 space-y-2">
+                {rg.options.map((opt) => {
+                  const checked = (radioFilters[rg.key] || 'All') === opt;
+                  return (
+                    <label key={opt} className="flex cursor-pointer items-center gap-2.5 text-sm">
+                      <input
+                        type="radio"
+                        name={rg.key}
+                        checked={checked}
+                        onChange={() =>
+                          setRadioFilters((prev) => ({ ...prev, [rg.key]: opt }))
+                        }
+                        className="h-4 w-4 accent-[#0071E3]"
+                      />
+                      <span className="text-[#1D1D1F]">{opt}</span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+
+          {/* Additional Checkboxes */}
+          {activeCategoryObj.checkboxFilters?.length > 0 && (
+            <div className="border-t border-gray-100 pt-4">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
+                Additional Filters
+              </h3>
+              <div className="mt-2.5 space-y-2">
+                {activeCategoryObj.checkboxFilters.map((cb) => (
+                  <label key={cb.key} className="flex cursor-pointer items-center gap-2.5 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(checkboxFilters[cb.key])}
+                      onChange={() => toggleCheckbox(cb.key)}
+                      className="h-4 w-4 rounded accent-[#0071E3]"
+                    />
+                    <span className="text-[#1D1D1F]">{cb.label}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Select Dropdowns (Persons, Gender, Fuel, etc.) */}
+          {activeCategoryObj.selectGroups?.length > 0 && (
+            <div className="grid grid-cols-2 gap-3 border-t border-gray-100 pt-4">
+              {activeCategoryObj.selectGroups.map((sg) => (
+                <div key={sg.key}>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
+                    {sg.label}
+                  </label>
+                  <select
+                    value={selectFilters[sg.key] || 'All'}
+                    onChange={(e) =>
+                      setSelectFilters((prev) => ({ ...prev, [sg.key]: e.target.value }))
+                    }
+                    className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-2.5 py-2 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                  >
+                    {sg.options.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {opt}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="rounded-2xl bg-[#F5F5F7] p-3.5 text-xs leading-relaxed text-[#86868B]">
+          Select a specific category above (such as <strong className="text-[#1D1D1F]">Spaces &amp; Rooms</strong> or <strong className="text-[#1D1D1F]">Vehicles</strong>) to unlock detailed feature filters.
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 pb-24 sm:px-6 lg:px-8">
@@ -198,7 +355,7 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
             </div>
           </div>
 
-          {/* Search Icon Badge */}
+          {/* Count Badge */}
           <div className="flex items-center justify-end px-2">
             <div className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0071E3] px-5 text-sm font-semibold text-white sm:w-11 sm:px-0">
               <Search className="h-4 w-4" />
@@ -208,214 +365,122 @@ export default function ExplorePage({ listings, savedIds, onToggleSave }) {
         </div>
       </div>
 
-      {/* Dynamic Category-Specific Filter Box (Appears below bar when a category is selected) */}
-      {activeCategoryObj && (
-        <div className="mx-auto mt-5 max-w-5xl rounded-3xl border border-gray-200/90 bg-white p-5 shadow-sm sm:p-6">
-          <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-[#0071E3]" />
-              <h2 className="text-sm font-bold text-[#1D1D1F] sm:text-base">
-                {activeCategoryObj.name} Filters ({activeCategoryObj.siName})
-              </h2>
-            </div>
+      {/* MOBILE COLLAPSIBLE FILTER TOGGLE (Closed by default on mobile) */}
+      <div className="mt-4 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
+          className="flex w-full items-center justify-between rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-semibold text-[#1D1D1F] shadow-sm"
+        >
+          <span className="flex items-center gap-2">
+            <SlidersHorizontal className="h-4 w-4 text-[#0071E3]" />
+            <span>{mobileFiltersOpen ? 'Hide Filters' : 'More Filters'}</span>
+            {activeFilterCount > 0 && (
+              <span className="rounded-full bg-[#0071E3] px-2 py-0.5 text-[11px] font-bold text-white">
+                {activeFilterCount}
+              </span>
+            )}
+          </span>
+          {mobileFiltersOpen ? (
+            <ChevronUp className="h-4 w-4 text-[#86868B]" />
+          ) : (
+            <ChevronDown className="h-4 w-4 text-[#86868B]" />
+          )}
+        </button>
 
-            <div className="flex items-center gap-3">
+        {mobileFiltersOpen && (
+          <div className="mt-3 rounded-3xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3">
+              <span className="text-sm font-bold text-[#1D1D1F]">Filter Options</span>
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#0071E3] hover:underline"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset
-              </button>
-              <button
-                type="button"
-                onClick={() => setFiltersExpanded(!filtersExpanded)}
-                className="rounded-full bg-[#F5F5F7] p-1.5 text-[#1D1D1F]"
-              >
-                {filtersExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                Reset All
               </button>
             </div>
+            {renderSidebarFilters()}
           </div>
-
-          {filtersExpanded && (
-            <div className="mt-5 space-y-6">
-              {/* Sub-type Pills */}
-              {activeCategoryObj.subTypes?.length > 0 && (
-                <div>
-                  <span className="block text-xs font-semibold uppercase tracking-wider text-[#86868B]">
-                    Type
-                  </span>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {activeCategoryObj.subTypes.map((st) => (
-                      <button
-                        key={st}
-                        type="button"
-                        onClick={() => setSelectedSubType(st)}
-                        className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
-                          selectedSubType === st
-                            ? 'bg-[#0071E3] text-white shadow-sm'
-                            : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-gray-200/70'
-                        }`}
-                      >
-                        {st}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Sketch Layout: Left Radio Groups (Bedrooms, Parking) + Right Additional Checkboxes & Select Dropdowns (Persons, Gender) */}
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {/* Left Column: Radio Option Lists */}
-                <div className="space-y-5">
-                  {activeCategoryObj.radioGroups?.map((rg) => (
-                    <div key={rg.key} className="rounded-2xl bg-[#F5F5F7]/70 p-4">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
-                        {rg.label}
-                      </h3>
-                      <div className="mt-2.5 space-y-2">
-                        {rg.options.map((opt) => {
-                          const checked = (radioFilters[rg.key] || 'All') === opt;
-                          return (
-                            <label key={opt} className="flex cursor-pointer items-center gap-2.5 text-sm">
-                              <input
-                                type="radio"
-                                name={rg.key}
-                                checked={checked}
-                                onChange={() =>
-                                  setRadioFilters((prev) => ({ ...prev, [rg.key]: opt }))
-                                }
-                                className="h-4 w-4 accent-[#0071E3]"
-                              />
-                              <span className="text-[#1D1D1F]">{opt}</span>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Right Column: Additional Checkboxes + Dropdowns (Persons / Gender) + Price */}
-                <div className="space-y-5">
-                  {activeCategoryObj.checkboxFilters?.length > 0 && (
-                    <div className="rounded-2xl bg-[#F5F5F7]/70 p-4">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
-                        Additional Filters
-                      </h3>
-                      <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                        {activeCategoryObj.checkboxFilters.map((cb) => (
-                          <label key={cb.key} className="flex cursor-pointer items-center gap-2.5 text-sm">
-                            <input
-                              type="checkbox"
-                              checked={Boolean(checkboxFilters[cb.key])}
-                              onChange={() => toggleCheckbox(cb.key)}
-                              className="h-4 w-4 rounded accent-[#0071E3]"
-                            />
-                            <span className="text-[#1D1D1F]">{cb.label}</span>
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Select Dropdowns (Persons, Gender, etc.) + Price Range */}
-                  <div className="grid grid-cols-1 gap-3 rounded-2xl bg-[#F5F5F7]/70 p-4 sm:grid-cols-2">
-                    {activeCategoryObj.selectGroups?.map((sg) => (
-                      <div key={sg.key}>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
-                          {sg.label}
-                        </label>
-                        <select
-                          value={selectFilters[sg.key] || 'All'}
-                          onChange={(e) =>
-                            setSelectFilters((prev) => ({ ...prev, [sg.key]: e.target.value }))
-                          }
-                          className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
-                        >
-                          {sg.options.map((opt) => (
-                            <option key={opt} value={opt}>
-                              {opt}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    ))}
-
-                    <div className={activeCategoryObj.selectGroups?.length ? 'sm:col-span-2' : 'sm:col-span-2'}>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
-                        Price Range
-                      </label>
-                      <select
-                        value={selectedPriceIndex}
-                        onChange={(e) => setSelectedPriceIndex(Number(e.target.value))}
-                        className="mt-1.5 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-[#1D1D1F] focus:border-[#0071E3] focus:outline-none"
-                      >
-                        {PRICE_RANGES.map((r, idx) => (
-                          <option key={r.label} value={idx}>
-                            {r.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Results Header */}
-      <div className="mt-8 mb-5 flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-[#1D1D1F]">
-            {activeCategoryObj ? activeCategoryObj.name : 'All Available Rentals'}
-          </h1>
-          <p className="text-xs text-[#86868B]">
-            Showing {filteredListings.length} {filteredListings.length === 1 ? 'listing' : 'listings'}
-          </p>
-        </div>
-
-        {(selectedCategory !== 'all' || selectedDistrict !== 'All Sri Lanka') && (
-          <button
-            type="button"
-            onClick={handleReset}
-            className="text-xs font-medium text-[#0071E3] hover:underline"
-          >
-            Clear All Filters
-          </button>
         )}
       </div>
 
-      {/* Results Grid */}
-      {filteredListings.length === 0 ? (
-        <div className="rounded-3xl border border-gray-200 bg-white p-12 text-center">
-          <p className="text-base font-semibold text-[#1D1D1F]">No matching rentals found</p>
-          <p className="mt-1 text-sm text-[#86868B]">
-            Try changing a filter option or selecting "All" to see more listings.
-          </p>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="mt-4 rounded-full bg-[#0071E3] px-5 py-2 text-sm font-medium text-white"
-          >
-            Reset Filters
-          </button>
+      {/* MAIN TWO-COLUMN LAYOUT: LEFT SIDEBAR FILTERS + RIGHT LISTINGS GRID */}
+      <div className="mt-6 grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
+        {/* LEFT SIDEBAR (Desktop Only - 3 Cols) */}
+        <aside className="sticky top-20 hidden rounded-3xl border border-gray-200/90 bg-white p-5 shadow-sm lg:col-span-3 lg:block">
+          <div className="mb-4 flex items-center justify-between border-b border-gray-100 pb-3">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4 text-[#0071E3]" />
+              <h2 className="text-sm font-bold text-[#1D1D1F]">Filters</h2>
+            </div>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0071E3] hover:underline"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </button>
+          </div>
+
+          {renderSidebarFilters()}
+        </aside>
+
+        {/* RIGHT LISTINGS AREA (9 Cols on Desktop) */}
+        <div className="lg:col-span-9">
+          {/* Header */}
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h1 className="text-xl font-bold text-[#1D1D1F]">
+                {activeCategoryObj ? activeCategoryObj.name : 'All Available Rentals'}
+              </h1>
+              <p className="text-xs text-[#86868B]">
+                Showing {filteredListings.length} {filteredListings.length === 1 ? 'listing' : 'listings'}
+              </p>
+            </div>
+
+            {(selectedCategory !== 'all' || selectedDistrict !== 'All Sri Lanka' || activeFilterCount > 0) && (
+              <button
+                type="button"
+                onClick={handleReset}
+                className="text-xs font-semibold text-[#0071E3] hover:underline"
+              >
+                Clear All
+              </button>
+            )}
+          </div>
+
+          {/* Results Grid */}
+          {filteredListings.length === 0 ? (
+            <div className="rounded-3xl border border-gray-200 bg-white p-12 text-center">
+              <p className="text-base font-semibold text-[#1D1D1F]">No matching rentals found</p>
+              <p className="mt-1 text-sm text-[#86868B]">
+                Try changing a filter option or selecting "All" to see more listings.
+              </p>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="mt-4 rounded-full bg-[#0071E3] px-5 py-2 text-sm font-semibold text-white"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+              {filteredListings.map((item) => (
+                <RentalCard
+                  key={item.id}
+                  item={item}
+                  isSaved={savedIds.includes(item.id)}
+                  onToggleSave={onToggleSave}
+                />
+              ))}
+            </div>
+          )}
         </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {filteredListings.map((item) => (
-            <RentalCard
-              key={item.id}
-              item={item}
-              isSaved={savedIds.includes(item.id)}
-              onToggleSave={onToggleSave}
-            />
-          ))}
-        </div>
-      )}
+      </div>
     </div>
   );
 }
