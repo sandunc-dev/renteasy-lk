@@ -380,6 +380,41 @@ export default function PostItemPage({ onAddListing }) {
               className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3.5 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
             />
           </div>
+          {form.category === 'spaces' && (
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-[#1D1D1F]">
+                  Electricity Rate (Rs./unit)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={specs.elecRate ?? 45}
+                  onChange={(e) =>
+                    setSpecs((prev) => ({ ...prev, elecRate: Number(e.target.value) }))
+                  }
+                  placeholder="45"
+                  className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3.5 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#1D1D1F]">
+                  Water Bill (Rs./month)
+                </label>
+                <input
+                  type="number"
+                  min="0"
+                  value={specs.waterBill ?? 500}
+                  onChange={(e) =>
+                    setSpecs((prev) => ({ ...prev, waterBill: Number(e.target.value) }))
+                  }
+                  placeholder="500 (0 = Free)"
+                  className="mt-1.5 w-full rounded-xl border border-gray-200 bg-[#F5F5F7] px-3.5 py-2.5 text-sm focus:border-[#0071E3] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+          )}
           
           <div className="grid grid-cols-2 gap-3">
             <div>
