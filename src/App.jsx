@@ -14,6 +14,7 @@ import Loader from './components/common/Loader';
 import { SEED_LISTINGS } from './data/seedData';
 import { supabase, isSupabaseConfigured } from './lib/supabaseClient';
 import ScrollToTop from './components/common/ScrollToTop';
+import InstallPrompt from './components/common/InstallPrompt';
 
 const mapFromDb = (row) => ({
   id: row.id,
@@ -235,6 +236,11 @@ export default function App() {
 
         <Footer />
         <MobileBottomNav />
+        <Footer />
+        <MobileBottomNav />
+        <InstallPrompt />
+      </div>
+    </BrowserRouter>
       </div>
     </BrowserRouter>
   );
